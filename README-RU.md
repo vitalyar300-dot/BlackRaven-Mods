@@ -1,50 +1,32 @@
-﻿# Black Raven Mod Repository
+# BLACK RAVEN — SCUM Mod Launcher
 
-This repository is the public HTTPS source for the BLACK RAVEN SCUM Mod Launcher.
+Официальный клиентский лаунчер модов сообщества Black Raven.
 
-## Add a mod
+## Игрокам
 
-Create one folder per mod inside `files/`, containing `mod.json` and its `.pak` file (plus `.sig` when supplied):
+- Страница загрузки: https://vitalyar300-dot.github.io/BlackRaven-Mods/
+- Последняя версия: https://github.com/vitalyar300-dot/BlackRaven-Mods/releases/latest
+- Прямая загрузка: https://github.com/vitalyar300-dot/BlackRaven-Mods/releases/latest/download/BLACK-RAVEN.exe
+- Лаунчер проверяет обновления при каждом запуске, скачивает EXE и SHA-256 из GitHub Release, проверяет контрольную сумму и устанавливает новую версию. Если папка защищена Windows, появится запрос UAC.
+- Для игры лаунчер устанавливает обязательные PAK/SIG в `SCUM\Content\Paks\~mods` и запускает SCUM с аргументом `-fileopenlog`.
 
-```text
-files/
-  my-first-mod/
-    mod.json
-    MyMod_P.pak
-    MyMod_P.sig
-manifest.json
-Build-Manifest.ps1
+## Публикация новой версии лаунчера
+
+Исходный проект находится в `launcher/BlackRavenLauncher`. Обнови версию в `BlackRavenLauncher.csproj`, внеси изменения и отправь тег `vX.Y.Z`:
+
+```powershell
+git tag v0.3.0
+git push origin v0.3.0
 ```
 
-`mod.json` example:
+GitHub Actions соберёт self-contained Windows x64 EXE, рассчитает SHA-256 и опубликует оба файла в GitHub Release. Клиентские лаунчеры увидят новый релиз при следующем запуске.
 
-```json
-{
-  "id": "my-first-mod",
-  "name": "My first mod",
-  "description": "Description shown in the launcher",
-  "category": "COMMUNITY",
-  "version": "1.0.0",
-  "accent": "#713FC1"
-}
-```
+## Публикация модов
 
-## Generate the launcher manifest
-
-Run in PowerShell from this folder:
+Создай отдельную папку в `files/` с `mod.json` и PAK-файлом (SIG при наличии), затем пересобери манифест:
 
 ```powershell
 .\Build-Manifest.ps1 -BaseUrl "https://raw.githubusercontent.com/vitalyar300-dot/BlackRaven-Mods/main/files"
 ```
 
-Commit and push `manifest.json` and the `files/` directory. Set the launcher's catalog URL to:
-
-`https://raw.githubusercontent.com/vitalyar300-dot/BlackRaven-Mods/main/manifest.json`
-
-The launcher downloads every listed mod and validates each file's SHA-256 hash.
-
-## Large files
-
-GitHub blocks regular Git files larger than 100 MiB. Use Git LFS for larger PAK files. Browser uploads are limited to 25 MiB per file.
-
-Only publish mods you are authorized to redistribute. Never commit signing private keys, credentials, or secrets.
+Опубликуй `manifest.json` и папку мода в ветке `main`. Лаунчер скачает обязательные файлы и проверит SHA-256 перед установкой.

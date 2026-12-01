@@ -1,0 +1,44 @@
+name: Build and publish BLACK RAVEN Launcher
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Publish self-contained launcher
+        shell: pwsh
+        run: dotnet publish launcher/BlackRavenLauncher/BlackRavenLauncher.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:IncludeAllContentForSelfExtract=true -o artifacts/launcher
+
+      - name: Prepare release assets
+        shell: pwsh
+        run: |
+          $exe = 'artifacts/launcher/BlackRavenLauncher.exe'
+          if (-not (Test-Path $exe)) { throw 'Published launcher EXE not found.' }
+          Copy-Item $exe 'artifacts/BLACK-RAVEN.exe'
+          $hash = (Get-FileHash 'artifacts/BLACK-RAVEN.exe' -Algorithm SHA256).Hash.ToLowerInvariant()
+          Set-Content -Path 'artifacts/BLACK-RAVEN.exe.sha256' -Value "$hash  BLACK-RAVEN.exe" -NoNewline
+
+      - name: Create GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: BLACK RAVEN Launcher ${{ github.ref_name }}
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          files: |
+            artifacts/BLACK-RAVEN.exe
+            artifacts/BLACK-RAVEN.exe.sha256
