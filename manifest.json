@@ -2,6 +2,21 @@
     "schemaVersion":  1,
     "mods":  [
                  {
+                     "id":  "cyberpunk-katana",
+                     "name":  "Cyberpunk Katana",
+                     "description":  "Киберпанк-катана для SCUM.",
+                     "category":  "COMMUNITY",
+                     "version":  "1.0.0",
+                     "accent":  "#00D9FF",
+                     "files":  [
+                                   {
+                                       "name":  "OynlenCyberPunkKatana.pak",
+                                       "url":  "https://raw.githubusercontent.com/vitalyar300-dot/BlackRaven-Mods/main/files/cyberpunk-katana/OynlenCyberPunkKatana.pak",
+                                       "sha256":  "43D4D64B04944EF8A3D002C7944909916A5588595B5DEBDA3C8E6E11117D9CCF"
+                                   }
+                               ]
+                 },
+                 {
                      "id":  "mebel-craftables",
                      "name":  "Mebel Craftables",
                      "description":  "Дополнительный контент мебели и предметов для SCUM.",
