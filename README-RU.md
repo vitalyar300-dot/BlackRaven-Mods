@@ -4,7 +4,7 @@
 
 ## Игрокам
 
-- Страница загрузки: https://vitalyar300-dot.github.io/BlackRaven-Mods/
+- Репозиторий проекта: https://github.com/vitalyar300-dot/BlackRaven-Mods
 - Последняя версия: https://github.com/vitalyar300-dot/BlackRaven-Mods/releases/latest
 - Прямая загрузка: https://github.com/vitalyar300-dot/BlackRaven-Mods/releases/latest/download/BLACK-RAVEN.exe
 - Лаунчер проверяет обновления при каждом запуске, скачивает EXE и SHA-256 из GitHub Release, проверяет контрольную сумму и устанавливает новую версию. Если папка защищена Windows, появится запрос UAC.
