@@ -50,6 +50,8 @@ foreach ($folder in (Get-ChildItem -LiteralPath $filesRoot -Directory)) {
 
 $manifest = [ordered]@{ schemaVersion = 1; mods = $mods }
 $output = Join-Path $root 'manifest.json'
-$manifest | ConvertTo-Json -Depth 10 | Set-Content -LiteralPath $output -Encoding UTF8
+$json = $manifest | ConvertTo-Json -Depth 10
+$utf8NoBom = New-Object System.Text.UTF8Encoding -ArgumentList $false
+[System.IO.File]::WriteAllText($output, $json, $utf8NoBom)
 Write-Host "Manifest created: $output" -ForegroundColor Green
 Write-Host "Mods: $($mods.Count)"
