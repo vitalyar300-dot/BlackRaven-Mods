@@ -1,0 +1,55 @@
+param(
+    [Parameter(Mandatory = $true)]
+    [ValidatePattern('^https://')]
+    [string]$BaseUrl
+)
+
+$ErrorActionPreference = 'Stop'
+$root = Split-Path -Parent $MyInvocation.MyCommand.Path
+$filesRoot = Join-Path $root 'files'
+$mods = @()
+
+if (-not (Test-Path -LiteralPath $filesRoot)) {
+    New-Item -ItemType Directory -Path $filesRoot -Force | Out-Null
+}
+
+foreach ($folder in (Get-ChildItem -LiteralPath $filesRoot -Directory)) {
+    $metadataPath = Join-Path $folder.FullName 'mod.json'
+    if (-not (Test-Path -LiteralPath $metadataPath)) {
+        Write-Warning "Skipping $($folder.Name): mod.json is missing"
+        continue
+    }
+
+    $metadata = Get-Content -LiteralPath $metadataPath -Raw -Encoding UTF8 | ConvertFrom-Json
+    $publishedFiles = @()
+    foreach ($file in (Get-ChildItem -LiteralPath $folder.FullName -File | Where-Object { $_.Extension -in '.pak', '.sig' })) {
+        $hash = (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash
+        $relativeUrl = [Uri]::EscapeDataString($folder.Name) + '/' + [Uri]::EscapeDataString($file.Name)
+        $publishedFiles += [ordered]@{
+            name = $file.Name
+            url = $BaseUrl.TrimEnd('/') + '/' + $relativeUrl
+            sha256 = $hash
+        }
+    }
+
+    if ($publishedFiles.Count -eq 0) {
+        Write-Warning "Skipping $($folder.Name): no PAK/SIG files"
+        continue
+    }
+
+    $mods += [ordered]@{
+        id = [string]$metadata.id
+        name = [string]$metadata.name
+        description = [string]$metadata.description
+        category = [string]$metadata.category
+        version = [string]$metadata.version
+        accent = [string]$metadata.accent
+        files = $publishedFiles
+    }
+}
+
+$manifest = [ordered]@{ schemaVersion = 1; mods = $mods }
+$output = Join-Path $root 'manifest.json'
+$manifest | ConvertTo-Json -Depth 10 | Set-Content -LiteralPath $output -Encoding UTF8
+Write-Host "Manifest created: $output" -ForegroundColor Green
+Write-Host "Mods: $($mods.Count)"

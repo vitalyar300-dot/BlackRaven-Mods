@@ -1,0 +1,20 @@
+﻿{
+    "schemaVersion":  1,
+    "mods":  [
+                 {
+                     "id":  "mebel-craftables",
+                     "name":  "Mebel Craftables",
+                     "description":  "Дополнительный контент мебели и предметов для SCUM.",
+                     "category":  "COMMUNITY",
+                     "version":  "1.0.0",
+                     "accent":  "#713FC1",
+                     "files":  [
+                                   {
+                                       "name":  "pakchunk915-mebel-Craftables_P.pak",
+                                       "url":  "https://raw.githubusercontent.com/vitalyar300-dot/BlackRaven-Mods/main/files/mebel-craftables/pakchunk915-mebel-Craftables_P.pak",
+                                       "sha256":  "AE6ECEF90A0BF407F7FA8CB4FD6E1E0F31359D1CAACD14FB4EBD7824FC186AE7"
+                                   }
+                               ]
+                 }
+             ]
+}
