@@ -17,8 +17,8 @@
 Исходный проект находится в `launcher/BlackRavenLauncher`. Обнови версию в `BlackRavenLauncher.csproj`, внеси изменения и отправь тег `vX.Y.Z`:
 
 ```powershell
-git tag v0.3.0
-git push origin v0.3.0
+git tag v0.4.1
+git push origin v0.4.1
 ```
 
 GitHub Actions соберёт self-contained Windows x64 EXE, рассчитает SHA-256 и опубликует оба файла в GitHub Release. Клиентские лаунчеры увидят новый релиз при следующем запуске.
