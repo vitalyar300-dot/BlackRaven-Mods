@@ -8,17 +8,19 @@
 - Последняя версия: https://github.com/vitalyar300-dot/BlackRaven-Mods/releases/latest
 - Прямая загрузка: https://github.com/vitalyar300-dot/BlackRaven-Mods/releases/latest/download/BLACK-RAVEN.exe
 - Игроку не нужно вводить адреса. Каталог модов встроен в лаунчер. Кнопка «Обновить всё» проверяет версию лаунчера, а затем синхронизирует PAK/SIG по `manifest.json`.
-- Удаляются только файлы, которыми управляет BLACK RAVEN. Их список хранится в `.blackraven-managed.json` внутри `~mods`; посторонние PAK/SIG игрока сохраняются.
-- При первом переходе на 0.4.0 лаунчер подхватывает ранее опубликованные файлы Cyberpunk Katana и Mebel Craftables, чтобы в дальнейшем обновлять и удалять их автоматически.
-- Для игры лаунчер устанавливает обязательные PAK/SIG в `SCUM\Content\Paks\~mods` и запускает SCUM с аргументом `-fileopenlog`.
+- Перед установкой и при каждом обновлении лаунчер автоматически сверяет `~mods` с обязательным `manifest.json`. Все посторонние и устаревшие PAK/SIG/UCAS/UTOC перемещаются в `%LOCALAPPDATA%\BlackRavenLauncher\Quarantine` с сохранением структуры папок.
+- Кнопка «Очистить SCUM» убирает все модовые файлы из `~mods` в карантин, чтобы можно было играть на серверах без модов. Штатные файлы в `Content/Paks` не затрагиваются.
+- При ошибке во время автоматической очистки лаунчер пытается вернуть уже перемещённые файлы.
+- Для игры лаунчер устанавливает обязательные PAK/SIG в `SCUM\Content\Paks\~mods` и запускает SCUM с аргументами `-log -fileopenlog -nobattleye`.
 
 ## Публикация новой версии лаунчера
 
-Исходный проект находится в `launcher/BlackRavenLauncher`. Обнови версию в `BlackRavenLauncher.csproj`, внеси изменения и отправь тег `vX.Y.Z`:
+Исходный проект находится в `launcher/BlackRavenLauncher`. Версия текущей сборки — `0.4.3`. Для следующего выпуска обнови версию в `BlackRavenLauncher.csproj` и `CurrentVersion` в `MainWindow.xaml.cs`, затем отправь тег с тем же номером:
 
 ```powershell
-git tag v0.4.1
-git push origin v0.4.1
+git tag vX.Y.Z
+git push origin main
+git push origin vX.Y.Z
 ```
 
 GitHub Actions соберёт self-contained Windows x64 EXE, рассчитает SHA-256 и опубликует оба файла в GitHub Release. Клиентские лаунчеры увидят новый релиз при следующем запуске.
