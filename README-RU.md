@@ -15,7 +15,7 @@
 
 ## Публикация новой версии лаунчера
 
-Исходный проект находится в `launcher/BlackRavenLauncher`. Версия текущей сборки — `0.4.3`. Для следующего выпуска обнови версию в `BlackRavenLauncher.csproj` и `CurrentVersion` в `MainWindow.xaml.cs`, затем отправь тег с тем же номером:
+Исходный проект находится в `launcher/BlackRavenLauncher`. Версия текущей сборки — `0.4.5`. Для следующего выпуска обнови версию в `BlackRavenLauncher.csproj` и `CurrentVersion` в `MainWindow.xaml.cs`, затем отправь тег с тем же номером:
 
 ```powershell
 git tag vX.Y.Z

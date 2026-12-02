@@ -47,6 +47,7 @@ public partial class MainWindow : Window
 
     private async Task<bool> CheckForLauncherUpdateAsync()
     {
+        string? updatePath = null;
         try
         {
             using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(12));
@@ -89,24 +90,41 @@ public partial class MainWindow : Window
 
             var updateDirectory = Path.Combine(_dataDirectory, "updates");
             Directory.CreateDirectory(updateDirectory);
-            var updatePath = Path.Combine(updateDirectory, "BLACK-RAVEN-" + tag + ".update.exe");
-            using (var download = await Http.GetStreamAsync(exeAsset.GetProperty("browser_download_url").GetString()))
-            await using (var output = new FileStream(updatePath, FileMode.Create, FileAccess.Write, FileShare.None, 128 * 1024, FileOptions.Asynchronous | FileOptions.SequentialScan))
-                await download.CopyToAsync(output);
+            updatePath = Path.Combine(updateDirectory, "BLACK-RAVEN-" + tag + ".update.exe");
+            using var downloadTimeout = new CancellationTokenSource(TimeSpan.FromMinutes(15));
+            using (var downloadResponse = await Http.GetAsync(exeAsset.GetProperty("browser_download_url").GetString(), HttpCompletionOption.ResponseHeadersRead, downloadTimeout.Token))
+            {
+                downloadResponse.EnsureSuccessStatusCode();
+                await using var download = await downloadResponse.Content.ReadAsStreamAsync(downloadTimeout.Token);
+                await using var output = new FileStream(updatePath, FileMode.Create, FileAccess.Write, FileShare.None, 128 * 1024, FileOptions.Asynchronous | FileOptions.SequentialScan);
+                await download.CopyToAsync(output, downloadTimeout.Token);
+                await output.FlushAsync(downloadTimeout.Token);
+            }
             var actualHash = Convert.ToHexString(await HashFileAsync(updatePath));
             if (!actualHash.Equals(expectedHash, StringComparison.OrdinalIgnoreCase))
             {
                 File.Delete(updatePath);
                 throw new InvalidDataException("Контрольная сумма EXE не совпала. Обновление отменено.");
             }
-            StartVerifiedUpdater(updatePath);
+            StartVerifiedUpdater(updatePath, _dataDirectory);
+            updatePath = null;
             return false;
         }
-        catch
+        catch (Exception ex)
         {
-            UpdateStatusText.Text = "ПРОВЕРКА ОТЛОЖЕНА";
+            if (updatePath is not null)
+            {
+                try { if (File.Exists(updatePath)) File.Delete(updatePath); } catch { }
+            }
+            try
+            {
+                Directory.CreateDirectory(_dataDirectory);
+                File.AppendAllText(Path.Combine(_dataDirectory, "launcher-update.log"), $"[{DateTimeOffset.Now:O}] Update check/install failed for {CurrentVersion}: {ex}\r\n\r\n");
+            }
+            catch { }
+            UpdateStatusText.Text = "ОШИБКА ОБНОВЛЕНИЯ";
             UpdateStatusText.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#D9C38A"));
-            UpdateDetailText.Text = "Нет связи с сервером обновлений. Продолжаю запуск игры.";
+            UpdateDetailText.Text = "Не удалось установить обновление. Подробности сохранены в launcher-update.log";
             return true;
         }
         finally
@@ -116,45 +134,58 @@ public partial class MainWindow : Window
         }
     }
 
-    private static void StartVerifiedUpdater(string downloadedExe)
+    private static void StartVerifiedUpdater(string downloadedExe, string dataDirectory)
     {
         var targetExe = Environment.ProcessPath ?? throw new InvalidOperationException("Не удалось определить путь к лаунчеру.");
         var processId = Environment.ProcessId;
+        var logPath = Path.Combine(dataDirectory, "launcher-update.log");
         var script = @"
 $target = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('__TARGET__'))
 $download = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('__DOWNLOAD__'))
+$log = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('__LOG__'))
 $parentPid = __PID__
+function Write-UpdateLog([string]$message) {
+    try { Add-Content -LiteralPath $log -Value ('[' + (Get-Date -Format o) + '] ' + $message) -Encoding UTF8 } catch { }
+}
 try {
+    Write-UpdateLog ('Updater started. Target=' + $target)
     try { Wait-Process -Id $parentPid -Timeout 120 -ErrorAction Stop } catch { }
+    if (Get-Process -Id $parentPid -ErrorAction SilentlyContinue) { throw 'Старый лаунчер не завершился за 120 секунд.' }
+    if (-not (Test-Path -LiteralPath $download -PathType Leaf)) { throw 'Загруженный файл обновления не найден.' }
     $backup = $target + '.br-backup'
-    if (Test-Path -LiteralPath $backup) { Remove-Item -LiteralPath $backup -Force }
-    try { Move-Item -LiteralPath $target -Destination $backup -Force }
+    if (Test-Path -LiteralPath $backup) { Remove-Item -LiteralPath $backup -Force -ErrorAction Stop }
+    try { Move-Item -LiteralPath $target -Destination $backup -Force -ErrorAction Stop }
     catch [System.UnauthorizedAccessException] {
         if (-not $env:BR_LAUNCHER_UPDATE_ELEVATED) {
             $env:BR_LAUNCHER_UPDATE_ELEVATED = '1'
+            Write-UpdateLog 'Access denied. Requesting administrator permission.'
             Start-Process -FilePath 'powershell.exe' -Verb RunAs -ArgumentList @('-NoProfile','-NonInteractive','-ExecutionPolicy','Bypass','-EncodedCommand','__ELEVATED_SCRIPT__')
             exit
         }
         throw
     }
     try {
-        Move-Item -LiteralPath $download -Destination $target -Force
+        Move-Item -LiteralPath $download -Destination $target -Force -ErrorAction Stop
         Start-Process -FilePath $target
+        Write-UpdateLog 'Update installed and new launcher started successfully.'
         Remove-Item -LiteralPath $backup -Force
     } catch {
+        Write-UpdateLog ('Install failed: ' + $_.Exception.ToString())
         if (Test-Path -LiteralPath $target) { Remove-Item -LiteralPath $target -Force }
-        if (Test-Path -LiteralPath $backup) { Move-Item -LiteralPath $backup -Destination $target -Force }
+        if (Test-Path -LiteralPath $backup) { Move-Item -LiteralPath $backup -Destination $target -Force -ErrorAction Stop }
         if (Test-Path -LiteralPath $target) { Start-Process -FilePath $target }
         Add-Type -AssemblyName PresentationFramework
         [System.Windows.MessageBox]::Show('Не удалось установить обновление. Запущена предыдущая версия. ' + $_.Exception.Message, 'BLACK RAVEN') | Out-Null
     }
 } catch {
+    Write-UpdateLog ('Updater failed: ' + $_.Exception.ToString())
     Add-Type -AssemblyName PresentationFramework
     [System.Windows.MessageBox]::Show('Не удалось обновить лаунчер: ' + $_.Exception.Message, 'BLACK RAVEN') | Out-Null
     if (Test-Path -LiteralPath $target) { Start-Process -FilePath $target }
 }";
         script = script.Replace("__TARGET__", Convert.ToBase64String(Encoding.UTF8.GetBytes(targetExe)))
                        .Replace("__DOWNLOAD__", Convert.ToBase64String(Encoding.UTF8.GetBytes(downloadedExe)))
+                       .Replace("__LOG__", Convert.ToBase64String(Encoding.UTF8.GetBytes(logPath)))
                        .Replace("__PID__", processId.ToString());
         var elevatedScript = Convert.ToBase64String(Encoding.Unicode.GetBytes(script.Replace("__ELEVATED_SCRIPT__", "")));
         script = script.Replace("__ELEVATED_SCRIPT__", elevatedScript);
