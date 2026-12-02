@@ -108,10 +108,11 @@
                                     </Border>
                                     <TextBlock Text="SCUM — ГОТОВА К ИГРЕ" FontSize="38" FontWeight="Black" LineHeight="45" Margin="0,17,0,9"/>
                                     <TextBlock Text="Не нужно разбираться в файлах и папках. Нажми одну большую кнопку — лаунчер сам проверит моды, установит нужные обновления и запустит игру." FontSize="15" Foreground="#E0D9E7" TextWrapping="Wrap" LineHeight="23" MaxWidth="570"/>
-                                    <StackPanel Orientation="Horizontal" Margin="0,24,0,0">
-                                        <Button Content="▶   ИГРАТЬ — ВСЁ ПОДГОТОВИТЬ" Background="#A83AC5" BorderBrush="#D36CE7" Padding="25,17" Click="Play_Click" FontSize="14" MinWidth="290"/>
-                                        <Button Content="ПРОВЕРИТЬ МОДЫ" Margin="12,0,0,0" Background="#292337" BorderBrush="#594064" Padding="20,17" Click="SyncMods_Click" FontSize="13"/>
-                                    </StackPanel>
+                                    <WrapPanel Margin="0,24,0,0">
+                                        <Button Content="▶   ИГРАТЬ — ВСЁ ПОДГОТОВИТЬ" Background="#A83AC5" BorderBrush="#D36CE7" Padding="25,17" Click="Play_Click" FontSize="14" MinWidth="290" Margin="0,0,10,8"/>
+                                        <Button Content="ПРОВЕРИТЬ МОДЫ" Background="#292337" BorderBrush="#594064" Padding="20,17" Click="SyncMods_Click" FontSize="13" Margin="0,0,10,8"/>
+                                        <Button Content="УДАЛИТЬ МОДЫ" Background="#39202A" BorderBrush="#8A405B" Padding="20,17" Click="CleanScum_Click" FontSize="13" Margin="0,0,0,8" ToolTip="Убрать установленные моды из SCUM"/>
+                                    </WrapPanel>
                                     <TextBlock Text="Лаунчер проверит обновления автоматически перед запуском игры." FontSize="11" Foreground="#C8BBD0" Margin="2,13,0,0"/>
                                 </StackPanel>
                                 <Border Background="#A6100D18" BorderBrush="#76507E" BorderThickness="1" CornerRadius="7" Padding="10,7" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,18,17">

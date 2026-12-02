@@ -17,8 +17,9 @@ public partial class MainWindow : Window
     private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromMinutes(15) };
     private static Mutex? _instanceMutex;
     private bool _ownsInstanceMutex;
-    private const string CurrentVersion = "0.4.6";
+    private const string CurrentVersion = "0.4.7";
     private const string LatestReleaseApi = "https://api.github.com/repos/vitalyar300-dot/BlackRaven-Mods/releases/latest";
+    private const string DefaultManifestUrl = "https://raw.githubusercontent.com/vitalyar300-dot/BlackRaven-Mods/main/manifest.json";
     private readonly string _dataDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "BlackRavenLauncher");
     private readonly List<ModInfo> _mods = new();
     private string? _gameExecutable;
@@ -49,8 +50,11 @@ public partial class MainWindow : Window
         };
         Directory.CreateDirectory(_dataDirectory);
         LoadSettings();
+        _manifestUrl = DefaultManifestUrl;
         LauncherVersionLabel.Text = "ВЕРСИЯ  ·  " + CurrentVersion;
-        _gameExecutable ??= FindScumExecutable();
+        if (string.IsNullOrWhiteSpace(_gameExecutable) || !File.Exists(_gameExecutable))
+            _gameExecutable = FindScumExecutable();
+        SaveSettings();
         UpdateGameStatus();
         RenderCards();
     }
@@ -60,7 +64,12 @@ public partial class MainWindow : Window
         if (_startupSyncDone) return;
         _startupSyncDone = true;
         if (!await CheckForLauncherUpdateAsync()) return;
-        if (!string.IsNullOrWhiteSpace(_manifestUrl) && !string.IsNullOrWhiteSpace(_gameExecutable))
+        _gameExecutable = !string.IsNullOrWhiteSpace(_gameExecutable) && File.Exists(_gameExecutable)
+            ? _gameExecutable : FindScumExecutable();
+        _manifestUrl = DefaultManifestUrl;
+        SaveSettings();
+        UpdateGameStatus();
+        if (!string.IsNullOrWhiteSpace(_gameExecutable))
             await SyncAllModsAsync(showResult: false);
     }
 
@@ -228,7 +237,7 @@ try {
             if (!File.Exists(file)) return;
             var settings = JsonSerializer.Deserialize<LauncherSettings>(File.ReadAllText(file));
             _gameExecutable = settings?.GameExecutable;
-            _manifestUrl = settings?.ManifestUrl;
+            _manifestUrl = DefaultManifestUrl;
         }
         catch { }
     }
@@ -242,24 +251,56 @@ try {
     private static string? FindScumExecutable()
     {
         var roots = new List<string>();
-        try
+        foreach (var hive in new[] { RegistryHive.CurrentUser, RegistryHive.LocalMachine })
+        foreach (var view in new[] { RegistryView.Registry64, RegistryView.Registry32 })
         {
-            using var key = Registry.CurrentUser.OpenSubKey(@"Software\Valve\Steam");
-            var steam = key?.GetValue("SteamPath") as string;
-            if (!string.IsNullOrWhiteSpace(steam)) roots.Add(Path.Combine(steam, "steamapps", "common"));
+            try
+            {
+                using var baseKey = RegistryKey.OpenBaseKey(hive, view);
+                using var key = baseKey.OpenSubKey(@"Software\Valve\Steam");
+                var steam = key?.GetValue("SteamPath") as string ?? key?.GetValue("InstallPath") as string;
+                if (!string.IsNullOrWhiteSpace(steam)) AddSteamLibraryRoots(roots, steam);
+            }
+            catch { }
         }
-        catch { }
         foreach (var drive in DriveInfo.GetDrives().Where(d => d.IsReady))
         {
-            roots.Add(Path.Combine(drive.RootDirectory.FullName, "SteamLibrary", "steamapps", "common"));
-            roots.Add(Path.Combine(drive.RootDirectory.FullName, "Program Files (x86)", "Steam", "steamapps", "common"));
+            AddSteamLibraryRoots(roots, Path.Combine(drive.RootDirectory.FullName, "SteamLibrary"));
+            AddSteamLibraryRoots(roots, Path.Combine(drive.RootDirectory.FullName, "Program Files (x86)", "Steam"));
+            AddSteamLibraryRoots(roots, Path.Combine(drive.RootDirectory.FullName, "Steam"));
         }
         foreach (var root in roots.Distinct(StringComparer.OrdinalIgnoreCase))
         {
-            var candidate = Path.Combine(root, "SCUM", "SCUM", "Binaries", "Win64", "SCUM.exe");
-            if (File.Exists(candidate)) return candidate;
+            foreach (var gameFolder in new[] { "SCUM", "SCUM Dedicated Server" })
+            {
+                var candidate = Path.Combine(root, gameFolder, "SCUM", "Binaries", "Win64", "SCUM.exe");
+                if (File.Exists(candidate)) return candidate;
+                candidate = Path.Combine(root, gameFolder, "Binaries", "Win64", "SCUM.exe");
+                if (File.Exists(candidate)) return candidate;
+            }
         }
         return null;
+    }
+
+    private static void AddSteamLibraryRoots(List<string> roots, string steamRoot)
+    {
+        if (string.IsNullOrWhiteSpace(steamRoot)) return;
+        steamRoot = steamRoot.Replace('/', Path.DirectorySeparatorChar);
+        var steamApps = Path.Combine(steamRoot, "steamapps");
+        if (Directory.Exists(Path.Combine(steamApps, "common"))) roots.Add(Path.Combine(steamApps, "common"));
+        var libraryFile = Path.Combine(steamApps, "libraryfolders.vdf");
+        if (!File.Exists(libraryFile)) return;
+        try
+        {
+            var text = File.ReadAllText(libraryFile);
+            foreach (System.Text.RegularExpressions.Match match in System.Text.RegularExpressions.Regex.Matches(text, "\\\"path\\\"\\s+\\\"([^\\\"]+)\\\"", System.Text.RegularExpressions.RegexOptions.IgnoreCase))
+            {
+                var libraryPath = match.Groups[1].Value.Replace("\\\\", "\\");
+                var common = Path.Combine(libraryPath, "steamapps", "common");
+                if (Directory.Exists(common)) roots.Add(common);
+            }
+        }
+        catch { }
     }
 
     private string? GetModsDirectory()
@@ -423,20 +464,18 @@ try {
         CatalogGrid.Visibility = Visibility.Collapsed; SearchBox.Visibility = Visibility.Collapsed; EmptyState.Visibility = Visibility.Visible; EmptyState.Child = new StackPanel();
         var panel = (StackPanel)EmptyState.Child;
         panel.Children.Add(new TextBlock { Text = "НАСТРОЙКА НУЖНА ТОЛЬКО ОДИН РАЗ", FontSize = 17, FontWeight = FontWeights.Bold, Margin = new Thickness(0, 0, 0, 15) });
-        panel.Children.Add(new TextBlock { Text = "Если игра уже найдена, ничего менять не нужно. Просто вернись на главную и нажми «Играть — всё подготовить».", Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#C8BFD0")), TextWrapping = TextWrapping.Wrap, FontSize = 13, Margin = new Thickness(0, 0, 0, 18) });
+        panel.Children.Add(new TextBlock { Text = "Лаунчер сам находит SCUM и загружает обязательные моды. Обычно здесь ничего настраивать не требуется.", Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#C8BFD0")), TextWrapping = TextWrapping.Wrap, FontSize = 13, Margin = new Thickness(0, 0, 0, 18) });
         panel.Children.Add(new TextBlock { Text = "ПАПКА ИГРЫ SCUM", FontSize = 12, FontWeight = FontWeights.Bold });
         panel.Children.Add(new TextBlock { Text = _gameExecutable ?? "Игра не найдена автоматически", Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#A49BAF")), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 9, 0, 10) });
-        var choose = new Button { Content = "1. НАЙТИ ИГРУ SCUM", HorizontalAlignment = HorizontalAlignment.Left, Padding = new Thickness(18, 13, 18, 13), FontSize = 13 }; choose.Click += ChooseGame_Click; panel.Children.Add(choose);
-        panel.Children.Add(new TextBlock { Text = "АДРЕС ОБЯЗАТЕЛЬНОГО КАТАЛОГА МОДОВ (HTTPS)", FontSize = 12, FontWeight = FontWeights.Bold, Margin = new Thickness(0, 25, 0, 8) });
-        var url = new TextBox { Text = _manifestUrl ?? "", Height = 40, Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#201B2A")), Foreground = Brushes.White, BorderBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#493653")), Padding = new Thickness(10), VerticalContentAlignment = VerticalAlignment.Center };
-        panel.Children.Add(url);
-        var save = new Button { Content = "2. СОХРАНИТЬ И ОБНОВИТЬ КАТАЛОГ", HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 12, 0, 0), Padding = new Thickness(18, 13, 18, 13), FontSize = 13, Tag = url }; save.Click += SaveCatalog_Click; panel.Children.Add(save);
+        var choose = new Button { Content = "НАЙТИ ИГРУ SCUM", HorizontalAlignment = HorizontalAlignment.Left, Padding = new Thickness(18, 13, 18, 13), FontSize = 13 }; choose.Click += ChooseGame_Click; panel.Children.Add(choose);
+        panel.Children.Add(new TextBlock { Text = "КАТАЛОГ МОДОВ", FontSize = 12, FontWeight = FontWeights.Bold, Margin = new Thickness(0, 25, 0, 8) });
+        panel.Children.Add(new TextBlock { Text = "Обязательный каталог Black Raven подключён автоматически. Игроку не нужно вводить адрес или выбирать папки модов.", Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#A49BAF")), TextWrapping = TextWrapping.Wrap, FontSize = 12 });
         panel.Children.Add(new TextBlock { Text = "ЯРЛЫК НА РАБОЧЕМ СТОЛЕ", FontSize = 13, FontWeight = FontWeights.Bold, Margin = new Thickness(0, 27, 0, 8) });
         panel.Children.Add(new TextBlock { Text = "Создай удобный ярлык с такой же иконкой, как у лаунчера.", Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#C8BFD0")), FontSize = 12, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 9) });
         var shortcut = new Button { Content = "СОЗДАТЬ ЯРЛЫК BLACK RAVEN", HorizontalAlignment = HorizontalAlignment.Left, Padding = new Thickness(18, 13, 18, 13), FontSize = 13, Margin = new Thickness(0, 0, 0, 5) }; shortcut.Click += CreateDesktopShortcut_Click; panel.Children.Add(shortcut);
         panel.Children.Add(new TextBlock { Text = "ДОПОЛНИТЕЛЬНЫЕ ДЕЙСТВИЯ", FontSize = 13, FontWeight = FontWeights.Bold, Margin = new Thickness(0, 25, 0, 8) });
-        panel.Children.Add(new TextBlock { Text = "Очистка нужна только если ты хочешь убрать моды Black Raven перед игрой на другом сервере. Файлы не удаляются навсегда — они сохраняются в резервной папке.", Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#D7A6E5")), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 10), FontSize = 12 });
-        var clean = new Button { Content = "ОЧИСТИТЬ ТОЛЬКО ФАЙЛЫ МОДОВ SCUM", HorizontalAlignment = HorizontalAlignment.Left, Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#39202A")), BorderBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#8A405B")), Padding = new Thickness(18, 13, 18, 13), FontSize = 12 }; clean.Click += CleanScum_Click; panel.Children.Add(clean);
+        panel.Children.Add(new TextBlock { Text = "Удалить установленные моды можно отдельной кнопкой на главном экране. Перед удалением лаунчер покажет список файлов; они сохраняются в резервной папке.", Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#D7A6E5")), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 10), FontSize = 12 });
+        var clean = new Button { Content = "УДАЛИТЬ МОДЫ SCUM", HorizontalAlignment = HorizontalAlignment.Left, Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#39202A")), BorderBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#8A405B")), Padding = new Thickness(18, 13, 18, 13), FontSize = 12 }; clean.Click += CleanScum_Click; panel.Children.Add(clean);
         panel.Children.Add(new TextBlock { Text = "Папка модов игры: " + (GetModsDirectory() ?? "сначала выбери игру"), Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#8E879A")), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 22, 0, 0), FontSize = 11 });
     }
 
@@ -580,7 +619,7 @@ try {
             if (showResult) MessageBox.Show("Закрой SCUM перед обновлением или очисткой модов. После этого нажми «Обновить моды» ещё раз.", "SCUM запущена", MessageBoxButton.OK, MessageBoxImage.Information);
             return false;
         }
-        if (string.IsNullOrWhiteSpace(_manifestUrl)) { if (showResult) MessageBox.Show("Сначала укажи HTTPS-ссылку на общий manifest.json в настройках.", "Каталог модов не настроен"); return false; }
+        if (string.IsNullOrWhiteSpace(_manifestUrl)) _manifestUrl = DefaultManifestUrl;
         var target = GetModsDirectory();
         if (target is null) { if (showResult) MessageBox.Show("Сначала укажи расположение SCUM.exe в настройках.", "SCUM не найдена"); return false; }
         _busy = true;
@@ -752,7 +791,9 @@ try {
     private async void Play_Click(object sender, RoutedEventArgs e)
     {
         if (string.IsNullOrWhiteSpace(_gameExecutable) || !File.Exists(_gameExecutable))
-        { MessageBox.Show("Сначала выбери SCUM.exe в настройках.", "SCUM не найдена", MessageBoxButton.OK, MessageBoxImage.Information); Navigate_Click(new Button { Tag = "Settings" }, e); return; }
+            _gameExecutable = FindScumExecutable();
+        if (string.IsNullOrWhiteSpace(_gameExecutable) || !File.Exists(_gameExecutable))
+        { MessageBox.Show("Не удалось автоматически найти установленную игру SCUM. Проверь, что игра установлена через Steam.", "SCUM не найдена", MessageBoxButton.OK, MessageBoxImage.Information); UpdateGameStatus(); return; }
         try
         {
             if (!await SyncAllModsAsync(showResult: true)) return;
