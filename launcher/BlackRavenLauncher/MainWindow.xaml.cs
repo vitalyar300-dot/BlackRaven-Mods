@@ -17,7 +17,7 @@ public partial class MainWindow : Window
     private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromMinutes(15) };
     private static Mutex? _instanceMutex;
     private bool _ownsInstanceMutex;
-    private const string CurrentVersion = "0.4.7";
+    private const string CurrentVersion = "0.4.8";
     private const string LatestReleaseApi = "https://api.github.com/repos/vitalyar300-dot/BlackRaven-Mods/releases/latest";
     private const string DefaultManifestUrl = "https://raw.githubusercontent.com/vitalyar300-dot/BlackRaven-Mods/main/manifest.json";
     private readonly string _dataDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "BlackRavenLauncher");
@@ -799,9 +799,7 @@ try {
             if (!await SyncAllModsAsync(showResult: true)) return;
             var mods = GetModsDirectory(); if (mods is not null) Directory.CreateDirectory(mods);
             var start = new ProcessStartInfo(_gameExecutable) { UseShellExecute = true, WorkingDirectory = Path.GetDirectoryName(_gameExecutable)! };
-            start.ArgumentList.Add("-log");
             start.ArgumentList.Add("-fileopenlog");
-            start.ArgumentList.Add("-nobattleye");
             Process.Start(start);
         }
         catch (Exception ex) { MessageBox.Show("Не удалось запустить SCUM:\n" + ex.Message, "Ошибка запуска", MessageBoxButton.OK, MessageBoxImage.Error); }
