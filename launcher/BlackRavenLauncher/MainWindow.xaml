@@ -42,7 +42,7 @@
                     <Grid Margin="3,0,0,38">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="52"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                         <Border Width="44" Height="44" CornerRadius="13" BorderBrush="#8E49B6" BorderThickness="1" Background="#21152D">
-                            <Image Source="Assets/black-raven.ico" Stretch="Uniform" Margin="4"/>
+                            <Image Source="Assets/black-raven.png" Stretch="Uniform" Margin="4"/>
                         </Border>
                         <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="12,0,0,0">
                             <TextBlock FontSize="16" FontWeight="Black" Text="BLACK RAVEN"/>
