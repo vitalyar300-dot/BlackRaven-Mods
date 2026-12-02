@@ -15,6 +15,8 @@ namespace BlackRavenLauncher;
 public partial class MainWindow : Window
 {
     private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromMinutes(15) };
+    private static Mutex? _instanceMutex;
+    private bool _ownsInstanceMutex;
     private const string CurrentVersion = "0.4.6";
     private const string LatestReleaseApi = "https://api.github.com/repos/vitalyar300-dot/BlackRaven-Mods/releases/latest";
     private readonly string _dataDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "BlackRavenLauncher");
@@ -27,6 +29,24 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        _instanceMutex = new Mutex(true, @"Local\BLACK_RAVEN_LAUNCHER_SINGLE_INSTANCE", out var createdNew);
+        if (!createdNew)
+        {
+            _instanceMutex.Dispose();
+            _instanceMutex = null;
+            MessageBox.Show("BLACK RAVEN уже запущен. Найди открытое окно лаунчера на панели задач.", "BLACK RAVEN", MessageBoxButton.OK, MessageBoxImage.Information);
+            Application.Current.Shutdown();
+            return;
+        }
+        _ownsInstanceMutex = true;
+        Closed += (_, _) =>
+        {
+            if (!_ownsInstanceMutex) return;
+            _ownsInstanceMutex = false;
+            _instanceMutex?.ReleaseMutex();
+            _instanceMutex?.Dispose();
+            _instanceMutex = null;
+        };
         Directory.CreateDirectory(_dataDirectory);
         LoadSettings();
         LauncherVersionLabel.Text = "ВЕРСИЯ  ·  " + CurrentVersion;
@@ -89,7 +109,7 @@ public partial class MainWindow : Window
 
             var updateDirectory = Path.Combine(_dataDirectory, "updates");
             Directory.CreateDirectory(updateDirectory);
-            updatePath = Path.Combine(updateDirectory, "BLACK-RAVEN-" + tag + ".update.exe");
+            updatePath = Path.Combine(updateDirectory, $"BLACK-RAVEN-{tag}-{Guid.NewGuid():N}.update.exe");
             using var downloadTimeout = new CancellationTokenSource(TimeSpan.FromMinutes(15));
             using (var downloadResponse = await Http.GetAsync(exeAsset.GetProperty("browser_download_url").GetString(), HttpCompletionOption.ResponseHeadersRead, downloadTimeout.Token))
             {
