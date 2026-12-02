@@ -15,13 +15,12 @@ namespace BlackRavenLauncher;
 public partial class MainWindow : Window
 {
     private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromMinutes(15) };
-    private const string CurrentVersion = "0.4.4";
+    private const string CurrentVersion = "0.4.6";
     private const string LatestReleaseApi = "https://api.github.com/repos/vitalyar300-dot/BlackRaven-Mods/releases/latest";
-    private const string DefaultManifestUrl = "https://raw.githubusercontent.com/vitalyar300-dot/BlackRaven-Mods/main/manifest.json";
     private readonly string _dataDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "BlackRavenLauncher");
     private readonly List<ModInfo> _mods = new();
     private string? _gameExecutable;
-    private string? _manifestUrl = DefaultManifestUrl;
+    private string? _manifestUrl;
     private bool _busy;
     private bool _startupSyncDone;
 
@@ -209,7 +208,7 @@ try {
             if (!File.Exists(file)) return;
             var settings = JsonSerializer.Deserialize<LauncherSettings>(File.ReadAllText(file));
             _gameExecutable = settings?.GameExecutable;
-            _manifestUrl = string.IsNullOrWhiteSpace(settings?.ManifestUrl) ? DefaultManifestUrl : settings.ManifestUrl;
+            _manifestUrl = settings?.ManifestUrl;
         }
         catch { }
     }
@@ -365,18 +364,59 @@ try {
         EmptyState.Child = new StackPanel { Children = { new TextBlock { Text = title, FontSize = 20, FontWeight = FontWeights.Bold }, new TextBlock { Text = description, Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#A49BAF")), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 9, 0, 0), FontSize = 12 } } };
     }
 
+    private void Help_Click(object sender, RoutedEventArgs e)
+    {
+        ShowInfo("Как запустить SCUM с модами", "1. Открой лаунчер.\n\n2. Нажми большую кнопку «Играть — всё подготовить».\n\n3. Дождись окончания проверки и загрузки. Ничего не закрывай во время установки.\n\n4. SCUM запустится автоматически.\n\nЕсли лаунчер попросит найти игру: открой «Настройки» → «Найти SCUM.exe» и выбери файл SCUM.exe в папке игры. Это нужно сделать только один раз.\n\nНе нажимай «Очистить папку модов», если не знаешь, зачем это нужно.");
+        ContentTitle.Text = "ПОМОЩЬ";
+        PageCaption.Text = ContentTitle.Text;
+    }
+
+    private void CreateDesktopShortcut_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var executable = Environment.ProcessPath ?? Process.GetCurrentProcess().MainModule?.FileName;
+            if (string.IsNullOrWhiteSpace(executable) || !File.Exists(executable))
+                throw new FileNotFoundException("Не удалось определить файл лаунчера.");
+
+            var desktop = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
+            var shortcutPath = Path.Combine(desktop, "BLACK RAVEN.lnk");
+            var shellType = Type.GetTypeFromProgID("WScript.Shell")
+                ?? throw new InvalidOperationException("Windows не смогла создать ярлык.");
+            dynamic shell = Activator.CreateInstance(shellType)!;
+            dynamic shortcut = shell.CreateShortcut(shortcutPath);
+            shortcut.TargetPath = executable;
+            shortcut.WorkingDirectory = Path.GetDirectoryName(executable)!;
+            shortcut.Description = "BLACK RAVEN — запуск SCUM и установка модов";
+            shortcut.IconLocation = executable + ",0";
+            shortcut.Save();
+            MessageBox.Show("Готово! Ярлык BLACK RAVEN создан на рабочем столе с иконкой лаунчера.", "BLACK RAVEN", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show("Не удалось создать ярлык на рабочем столе:\n" + ex.Message, "BLACK RAVEN", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+    }
+
     private void ShowSettings()
     {
         CatalogGrid.Visibility = Visibility.Collapsed; SearchBox.Visibility = Visibility.Collapsed; EmptyState.Visibility = Visibility.Visible; EmptyState.Child = new StackPanel();
         var panel = (StackPanel)EmptyState.Child;
+        panel.Children.Add(new TextBlock { Text = "НАСТРОЙКА НУЖНА ТОЛЬКО ОДИН РАЗ", FontSize = 17, FontWeight = FontWeights.Bold, Margin = new Thickness(0, 0, 0, 15) });
+        panel.Children.Add(new TextBlock { Text = "Если игра уже найдена, ничего менять не нужно. Просто вернись на главную и нажми «Играть — всё подготовить».", Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#C8BFD0")), TextWrapping = TextWrapping.Wrap, FontSize = 13, Margin = new Thickness(0, 0, 0, 18) });
         panel.Children.Add(new TextBlock { Text = "ПАПКА ИГРЫ SCUM", FontSize = 12, FontWeight = FontWeights.Bold });
         panel.Children.Add(new TextBlock { Text = _gameExecutable ?? "Игра не найдена автоматически", Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#A49BAF")), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 9, 0, 10) });
-        var choose = new Button { Content = "Найти SCUM.exe", HorizontalAlignment = HorizontalAlignment.Left }; choose.Click += ChooseGame_Click; panel.Children.Add(choose);
+        var choose = new Button { Content = "1. НАЙТИ ИГРУ SCUM", HorizontalAlignment = HorizontalAlignment.Left, Padding = new Thickness(18, 13, 18, 13), FontSize = 13 }; choose.Click += ChooseGame_Click; panel.Children.Add(choose);
         panel.Children.Add(new TextBlock { Text = "АДРЕС ОБЯЗАТЕЛЬНОГО КАТАЛОГА МОДОВ (HTTPS)", FontSize = 12, FontWeight = FontWeights.Bold, Margin = new Thickness(0, 25, 0, 8) });
         var url = new TextBox { Text = _manifestUrl ?? "", Height = 40, Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#201B2A")), Foreground = Brushes.White, BorderBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#493653")), Padding = new Thickness(10), VerticalContentAlignment = VerticalAlignment.Center };
         panel.Children.Add(url);
-        var save = new Button { Content = "Сохранить и обновить каталог", HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 12, 0, 0), Tag = url }; save.Click += SaveCatalog_Click; panel.Children.Add(save);
-        panel.Children.Add(new TextBlock { Text = "По умолчанию используется официальный каталог Black Raven. При необходимости здесь можно указать другой HTTPS manifest.json. При установке лаунчер оставляет в ~mods только файлы из каталога, а сторонние и устаревшие PAK/SIG/UCAS/UTOC перемещает в BlackRavenLauncher\\Quarantine. Кнопка «Очистить SCUM» убирает эти файлы из ~mods для игры на других серверах.", Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#D7A6E5")), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 18, 0, 0), FontSize = 11 });
+        var save = new Button { Content = "2. СОХРАНИТЬ И ОБНОВИТЬ КАТАЛОГ", HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 12, 0, 0), Padding = new Thickness(18, 13, 18, 13), FontSize = 13, Tag = url }; save.Click += SaveCatalog_Click; panel.Children.Add(save);
+        panel.Children.Add(new TextBlock { Text = "ЯРЛЫК НА РАБОЧЕМ СТОЛЕ", FontSize = 13, FontWeight = FontWeights.Bold, Margin = new Thickness(0, 27, 0, 8) });
+        panel.Children.Add(new TextBlock { Text = "Создай удобный ярлык с такой же иконкой, как у лаунчера.", Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#C8BFD0")), FontSize = 12, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 9) });
+        var shortcut = new Button { Content = "СОЗДАТЬ ЯРЛЫК BLACK RAVEN", HorizontalAlignment = HorizontalAlignment.Left, Padding = new Thickness(18, 13, 18, 13), FontSize = 13, Margin = new Thickness(0, 0, 0, 5) }; shortcut.Click += CreateDesktopShortcut_Click; panel.Children.Add(shortcut);
+        panel.Children.Add(new TextBlock { Text = "ДОПОЛНИТЕЛЬНЫЕ ДЕЙСТВИЯ", FontSize = 13, FontWeight = FontWeights.Bold, Margin = new Thickness(0, 25, 0, 8) });
+        panel.Children.Add(new TextBlock { Text = "Очистка нужна только если ты хочешь убрать моды Black Raven перед игрой на другом сервере. Файлы не удаляются навсегда — они сохраняются в резервной папке.", Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#D7A6E5")), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 10), FontSize = 12 });
+        var clean = new Button { Content = "ОЧИСТИТЬ ТОЛЬКО ФАЙЛЫ МОДОВ SCUM", HorizontalAlignment = HorizontalAlignment.Left, Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#39202A")), BorderBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#8A405B")), Padding = new Thickness(18, 13, 18, 13), FontSize = 12 }; clean.Click += CleanScum_Click; panel.Children.Add(clean);
         panel.Children.Add(new TextBlock { Text = "Папка модов игры: " + (GetModsDirectory() ?? "сначала выбери игру"), Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#8E879A")), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 22, 0, 0), FontSize = 11 });
     }
 

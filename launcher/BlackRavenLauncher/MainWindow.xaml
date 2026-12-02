@@ -2,7 +2,7 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="BLACK RAVEN · SCUM MOD LAUNCHER" Icon="Assets/black-raven.ico"
-        Height="900" Width="1540" MinHeight="700" MinWidth="980"
+        Height="900" Width="1540" MinHeight="680" MinWidth="920"
         WindowStartupLocation="CenterScreen" Background="{StaticResource Bg}"
         Foreground="White" Loaded="Window_Loaded" UseLayoutRounding="True">
     <Window.Resources>
@@ -31,7 +31,7 @@
     </Window.Resources>
     <Grid>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="258"/>
+            <ColumnDefinition Width="250"/>
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
 
@@ -49,22 +49,21 @@
                             <TextBlock FontSize="9" Foreground="#B66BD1" FontWeight="Bold" Text="SCUM COMMUNITY" Margin="1,3,0,0"/>
                         </StackPanel>
                     </Grid>
-                    <TextBlock Style="{StaticResource Eyebrow}" Text="РАЗДЕЛЫ" Margin="13,0,0,11"/>
-                    <Button Style="{StaticResource NavButton}" Content="⌂    Главная" Tag="Home" Click="Navigate_Click" Background="#2A1B35" Foreground="#FFFFFF" BorderBrush="#4D2B5B"/>
-                    <Button Style="{StaticResource NavButton}" Content="▦    Каталог модов" Tag="Catalog" Click="Navigate_Click"/>
-                    <Button Style="{StaticResource NavButton}" Content="◈    Установлено" Tag="Installed" Click="Navigate_Click"/>
-                    <Button Style="{StaticResource NavButton}" Content="▤    Профили сборок" Tag="Profiles" Click="Navigate_Click"/>
-                    <Button Style="{StaticResource NavButton}" Content="⇩    Загрузки" Tag="Downloads" Click="Navigate_Click"/>
-                    <TextBlock Style="{StaticResource Eyebrow}" Text="СООБЩЕСТВО" Margin="13,28,0,11"/>
-                    <Button Style="{StaticResource NavButton}" Content="◉    Новости" Tag="News" Click="Navigate_Click"/>
-                    <Button Style="{StaticResource NavButton}" Content="⚙    Настройки" Tag="Settings" Click="Navigate_Click"/>
+                    <TextBlock Style="{StaticResource Eyebrow}" Text="НАЧНИ ЗДЕСЬ" Margin="13,0,0,11"/>
+                    <Button Style="{StaticResource NavButton}" Content="⌂    Главная" Tag="Home" Click="Navigate_Click" Background="#2A1B35" Foreground="#FFFFFF" BorderBrush="#4D2B5B" FontSize="14" Padding="16,15"/>
+                    <Button Style="{StaticResource NavButton}" Content="▦    Каталог модов" Tag="Catalog" Click="Navigate_Click" FontSize="14" Padding="16,15"/>
+                    <Button Style="{StaticResource NavButton}" Content="◈    Установленные моды" Tag="Installed" Click="Navigate_Click" FontSize="14" Padding="16,15"/>
+                    <Button Style="{StaticResource NavButton}" Content="⇩    Загрузки" Tag="Downloads" Click="Navigate_Click" FontSize="14" Padding="16,15"/>
+                    <TextBlock Style="{StaticResource Eyebrow}" Text="ПОМОЩЬ И НАСТРОЙКА" Margin="13,28,0,11"/>
+                    <Button Style="{StaticResource NavButton}" Content="◉    Сообщество" Tag="News" Click="Navigate_Click" FontSize="14" Padding="16,15"/>
+                    <Button Style="{StaticResource NavButton}" Content="⚙    Настройки" Tag="Settings" Click="Navigate_Click" FontSize="14" Padding="16,15"/>
                 </StackPanel>
                 <StackPanel DockPanel.Dock="Bottom">
                     <Border Background="#171320" BorderBrush="#382844" BorderThickness="1" CornerRadius="13" Padding="14" Margin="0,0,0,20">
                         <StackPanel>
                             <TextBlock Text="BLACK RAVEN HUB" Foreground="#D18AE8" FontSize="10" FontWeight="Bold"/>
-                            <TextBlock Text="Своя стая. Своя игра." Foreground="#B8B1C3" FontSize="11" Margin="0,7,0,13"/>
-                            <Button Content="Открыть канал  ↗" HorizontalAlignment="Stretch" Click="Community_Click" Background="#30213B" BorderBrush="#51365F" Padding="10,10"/>
+                            <TextBlock Text="Своя стая. Своя игра." Foreground="#B8B1C3" FontSize="12" Margin="0,7,0,13"/>
+                            <Button Content="Открыть сообщество  ↗" HorizontalAlignment="Stretch" Click="Community_Click" Background="#30213B" BorderBrush="#51365F" Padding="10,12" FontSize="12"/>
                         </StackPanel>
                     </Border>
                     <TextBlock Text="BLACK RAVEN LAUNCHER" FontSize="9" Foreground="#6D687A"/>
@@ -94,7 +93,7 @@
                 <Grid>
                     <StackPanel x:Name="HomePage">
                         <!-- Cinematic hero -->
-                        <Border Height="354" CornerRadius="20" ClipToBounds="True" BorderBrush="#563564" BorderThickness="1" Margin="0,3,0,22">
+                        <Border MinHeight="365" CornerRadius="20" ClipToBounds="True" BorderBrush="#563564" BorderThickness="1" Margin="0,3,0,22">
                             <Grid>
                                 <Image Source="Assets/black-raven-community.webp" Stretch="UniformToFill" Opacity="0.73" HorizontalAlignment="Right" Width="650"/>
                                 <Rectangle>
@@ -103,17 +102,17 @@
                                 <Rectangle>
                                     <Rectangle.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#00100D18" Offset="0.35"/><GradientStop Color="#D9100D18" Offset="1"/></LinearGradientBrush></Rectangle.Fill>
                                 </Rectangle>
-                                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Left" Margin="39,0,0,0" MaxWidth="590">
-                                    <Border Background="#492452" BorderBrush="#75417F" BorderThickness="1" CornerRadius="5" Padding="10,6" HorizontalAlignment="Left">
-                                        <TextBlock Text="BLACK RAVEN COMMUNITY" FontSize="9" FontWeight="Bold" Foreground="#F0B4FF"/>
+                                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Left" Margin="34,25,24,25" MaxWidth="650">
+                                    <Border Background="#492452" BorderBrush="#75417F" BorderThickness="1" CornerRadius="7" Padding="11,7" HorizontalAlignment="Left">
+                                        <TextBlock Text="BLACK RAVEN COMMUNITY" FontSize="10" FontWeight="Bold" Foreground="#F0B4FF"/>
                                     </Border>
-                                    <TextBlock Text="ТВОЯ СТАЯ.&#x0a;ТВОИ ПРАВИЛА." FontSize="43" FontWeight="Black" LineHeight="49" Margin="0,18,0,9"/>
-                                    <TextBlock Text="Весь обязательный набор модов сервера — в одном месте. Лаунчер проверит обновления, установит файлы и подготовит SCUM к игре." FontSize="13" Foreground="#D0C9D7" TextWrapping="Wrap" LineHeight="21" MaxWidth="510"/>
-                                    <StackPanel Orientation="Horizontal" Margin="0,25,0,0">
-                                        <Button Content="▶   ИГРАТЬ В SCUM" Background="#A83AC5" BorderBrush="#D36CE7" Padding="23,14" Click="Play_Click" FontSize="11"/>
-                                        <Button Content="↻   ОБНОВИТЬ ВСЁ" Margin="11,0,0,0" Background="#292337" BorderBrush="#594064" Padding="19,14" Click="SyncMods_Click" FontSize="11"/>
-                                        <Button Content="♲   ОЧИСТИТЬ SCUM" Margin="11,0,0,0" Background="#39202A" BorderBrush="#8A405B" Padding="19,14" Click="CleanScum_Click" FontSize="11"/>
+                                    <TextBlock Text="SCUM — ГОТОВА К ИГРЕ" FontSize="38" FontWeight="Black" LineHeight="45" Margin="0,17,0,9"/>
+                                    <TextBlock Text="Не нужно разбираться в файлах и папках. Нажми одну большую кнопку — лаунчер сам проверит моды, установит нужные обновления и запустит игру." FontSize="15" Foreground="#E0D9E7" TextWrapping="Wrap" LineHeight="23" MaxWidth="570"/>
+                                    <StackPanel Orientation="Horizontal" Margin="0,24,0,0">
+                                        <Button Content="▶   ИГРАТЬ — ВСЁ ПОДГОТОВИТЬ" Background="#A83AC5" BorderBrush="#D36CE7" Padding="25,17" Click="Play_Click" FontSize="14" MinWidth="290"/>
+                                        <Button Content="ПРОВЕРИТЬ МОДЫ" Margin="12,0,0,0" Background="#292337" BorderBrush="#594064" Padding="20,17" Click="SyncMods_Click" FontSize="13"/>
                                     </StackPanel>
+                                    <TextBlock Text="Лаунчер проверит обновления автоматически перед запуском игры." FontSize="11" Foreground="#C8BBD0" Margin="2,13,0,0"/>
                                 </StackPanel>
                                 <Border Background="#A6100D18" BorderBrush="#76507E" BorderThickness="1" CornerRadius="7" Padding="10,7" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,18,17">
                                     <TextBlock Text="COMMUNITY EDITION" FontSize="8" Foreground="#E5C5EE" FontWeight="Bold"/>
@@ -121,30 +120,38 @@
                             </Grid>
                         </Border>
 
-                        <Grid Margin="0,0,0,25">
+                        <Grid Margin="0,0,0,20">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                             <Border Style="{StaticResource MetricCard}" Margin="0,0,9,0">
                                 <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="40"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                                     <Border Width="34" Height="34" CornerRadius="10" Background="#2C1D39" VerticalAlignment="Top"><TextBlock Text="◈" Foreground="#D28CEB" FontSize="17" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
-                                    <StackPanel Grid.Column="1"><TextBlock Text="УСТАНОВЛЕНО МОДОВ" Foreground="#9C95AA" FontSize="9" FontWeight="Bold"/><TextBlock x:Name="InstalledModsCount" Text="0" FontSize="28" FontWeight="Bold" Margin="0,4,0,0"/><TextBlock Text="Обязательный набор сообщества" Foreground="#777184" FontSize="9"/></StackPanel>
+                                    <StackPanel Grid.Column="1"><TextBlock Text="УСТАНОВЛЕНО МОДОВ" Foreground="#BDB5C8" FontSize="11" FontWeight="Bold"/><TextBlock x:Name="InstalledModsCount" Text="0" FontSize="30" FontWeight="Bold" Margin="0,4,0,0"/><TextBlock Text="Нужные файлы для игры" Foreground="#A39BAB" FontSize="10"/></StackPanel>
                                 </Grid>
                             </Border>
                             <Border Grid.Column="1" Style="{StaticResource MetricCard}" Margin="5,0">
                                 <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="40"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                                     <Border Width="34" Height="34" CornerRadius="10" Background="#20243A" VerticalAlignment="Top"><TextBlock Text="↻" Foreground="#9BA8F2" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
-                                    <StackPanel Grid.Column="1"><TextBlock Text="ОБНОВЛЕНИЯ ЛАУНЧЕРА" Foreground="#9C95AA" FontSize="9" FontWeight="Bold"/><TextBlock x:Name="UpdateStatusText" Text="ПРОВЕРКА…" FontSize="17" FontWeight="Bold" Margin="0,7,0,4"/><TextBlock x:Name="UpdateDetailText" Text="Автоматическая проверка версии" Foreground="#777184" FontSize="9" TextWrapping="Wrap"/></StackPanel>
+                                    <StackPanel Grid.Column="1"><TextBlock Text="ВЕРСИЯ ЛАУНЧЕРА" Foreground="#BDB5C8" FontSize="11" FontWeight="Bold"/><TextBlock x:Name="UpdateStatusText" Text="ПРОВЕРКА…" FontSize="19" FontWeight="Bold" Margin="0,7,0,4"/><TextBlock x:Name="UpdateDetailText" Text="Проверяем обновления автоматически" Foreground="#A39BAB" FontSize="10" TextWrapping="Wrap"/></StackPanel>
                                 </Grid>
                             </Border>
                             <Border Grid.Column="2" Style="{StaticResource MetricCard}" Margin="9,0,0,0">
                                 <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="40"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                                     <Border Width="34" Height="34" CornerRadius="10" Background="#1D302B" VerticalAlignment="Top"><TextBlock Text="⌁" Foreground="#91D6B2" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
-                                    <StackPanel Grid.Column="1"><TextBlock Text="СОСТОЯНИЕ SCUM" Foreground="#9C95AA" FontSize="9" FontWeight="Bold"/><TextBlock x:Name="GameStatus" Text="НЕ НАЙДЕНА" FontSize="18" FontWeight="Bold" Margin="0,9,0,5"/><TextBlock x:Name="GamePathLabel" Text="Укажи путь к игре в настройках" Foreground="#777184" FontSize="9" TextWrapping="Wrap"/></StackPanel>
+                                    <StackPanel Grid.Column="1"><TextBlock Text="ИГРА SCUM" Foreground="#BDB5C8" FontSize="11" FontWeight="Bold"/><TextBlock x:Name="GameStatus" Text="НЕ НАЙДЕНА" FontSize="19" FontWeight="Bold" Margin="0,7,0,4"/><TextBlock x:Name="GamePathLabel" Text="Если игра не найдена, открой настройки" Foreground="#A39BAB" FontSize="10" TextWrapping="Wrap"/></StackPanel>
                                 </Grid>
                             </Border>
                         </Grid>
 
+                        <Border Background="#171421" BorderBrush="#393047" BorderThickness="1" CornerRadius="14" Padding="18" Margin="0,0,0,18">
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="42"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                <Border Width="32" Height="32" CornerRadius="10" Background="#2C1D39"><TextBlock Text="1" FontSize="18" FontWeight="Bold" Foreground="#E7B5F4" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+                                <StackPanel Grid.Column="1"><TextBlock Text="ВСЁ ПРОСТО — ЛАУНЧЕР СДЕЛАЕТ ОСТАЛЬНОЕ" FontSize="13" FontWeight="Bold"/><TextBlock Text="1. Проверь моды   →   2. Дождись установки   →   3. Нажми «Играть»" FontSize="12" Foreground="#C1B8CC" Margin="0,6,0,0" TextWrapping="Wrap"/></StackPanel>
+                                <Button Grid.Column="2" Content="КАК ЭТО РАБОТАЕТ?" Click="Help_Click" Padding="14,11" FontSize="11" VerticalAlignment="Center"/>
+                            </Grid>
+                        </Border>
                         <Grid Margin="0,0,0,13">
-                            <StackPanel><TextBlock Text="ВЫБРАНО СООБЩЕСТВОМ" FontSize="16" FontWeight="Bold"/><TextBlock Text="Обязательные модификации для игры на сервере" FontSize="10" Foreground="#8E879C" Margin="0,5,0,0"/></StackPanel>
+                            <StackPanel><TextBlock Text="ВЫБРАНО СООБЩЕСТВОМ" FontSize="17" FontWeight="Bold"/><TextBlock Text="Обязательные модификации для игры на сервере" FontSize="12" Foreground="#A39BAB" Margin="0,5,0,0"/></StackPanel>
                             <Button Content="ВЕСЬ КАТАЛОГ  →" HorizontalAlignment="Right" VerticalAlignment="Center" Padding="12,8" FontSize="9" Click="OpenCatalog_Click"/>
                         </Grid>
                         <UniformGrid Columns="2" x:Name="FeaturedGrid"/>
