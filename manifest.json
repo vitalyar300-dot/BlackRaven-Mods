@@ -30,6 +30,21 @@
                                        "sha256":  "AE6ECEF90A0BF407F7FA8CB4FD6E1E0F31359D1CAACD14FB4EBD7824FC186AE7"
                                    }
                                ]
+                 },
+                 {
+                     "id":  "my-map-mod-weapons",
+                     "name":  "MyMapMod — Weapons",
+                     "description":  "Дополнительное оружие для SCUM, включая Amenoma Kageuchi.",
+                     "category":  "COMMUNITY",
+                     "version":  "1.0.0",
+                     "accent":  "#D94A4A",
+                     "files":  [
+                                   {
+                                       "name":  "pakchunk913-MyMapMod-Weapons_P.pak",
+                                       "url":  "https://raw.githubusercontent.com/vitalyar300-dot/BlackRaven-Mods/main/files/my-map-mod-weapons/pakchunk913-MyMapMod-Weapons_P.pak",
+                                       "sha256":  "3DDE9DCF9631557B1D693E71459BE0D51C6CE433EEF43380F3E240FA5DD69F3C"
+                                   }
+                               ]
                  }
              ]
 }
