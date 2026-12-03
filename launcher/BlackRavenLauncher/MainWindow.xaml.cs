@@ -18,7 +18,7 @@ public partial class MainWindow : Window
     private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromMinutes(15) };
     private static Mutex? _instanceMutex;
     private bool _ownsInstanceMutex;
-    private const string CurrentVersion = "0.4.9";
+    private const string CurrentVersion = "0.4.10";
     private const string AmenomaSpawnCommand = "#SpawnItem Amenoma_Kageuchi";
     private static readonly HashSet<ulong> AdministratorSteamIds = new()
     {
@@ -115,6 +115,7 @@ public partial class MainWindow : Window
         _manifestUrl = DefaultManifestUrl;
         SaveSettings();
         UpdateGameStatus();
+        RefreshAdministratorAccess();
         if (!string.IsNullOrWhiteSpace(_gameExecutable))
             await SyncAllModsAsync(showResult: false);
     }
@@ -477,22 +478,19 @@ try {
         {
             using var key = Registry.CurrentUser.OpenSubKey(@"Software\Valve\Steam\ActiveProcess");
             var accountValue = key?.GetValue("ActiveUser");
-            if (accountValue is null || !ulong.TryParse(Convert.ToString(accountValue), out var accountId) || accountId == 0)
+            if (accountValue is null || !ulong.TryParse(Convert.ToString(accountValue, System.Globalization.CultureInfo.InvariantCulture), out var accountId)
+                || accountId == 0 || accountId > uint.MaxValue)
                 return null;
-            if (!int.TryParse(Convert.ToString(key?.GetValue("pid")), out var steamProcessId)
-                || steamProcessId <= 0
-                || !int.TryParse(Convert.ToString(key?.GetValue("Universe")), out var universe)
-                || universe != 1)
+
+            // ActiveProcess does not consistently expose Universe or pid on every Steam client.
+            // ActiveUser is the logged-in account ID; require Steam.exe to be running and
+            // rely on the explicit allow-list below rather than hiding the tab on missing metadata.
+            using var steamProcess = Process.GetProcessesByName("steam").FirstOrDefault();
+            if (steamProcess is null || steamProcess.HasExited)
                 return null;
-            using var steamProcess = Process.GetProcessById(steamProcessId);
-            if (!steamProcess.ProcessName.Equals("steam", StringComparison.OrdinalIgnoreCase))
-                return null;
-            // Steam's ActiveUser is the account ID component of the currently logged-in Steam user.
+
             return 76561197960265728UL + accountId;
         }
-        catch (ArgumentException) { return null; }
-        catch (InvalidOperationException) { return null; }
-        catch (System.ComponentModel.Win32Exception) { return null; }
         catch { return null; }
     }
 
@@ -940,6 +938,7 @@ try {
 
     private async void Play_Click(object sender, RoutedEventArgs e)
     {
+        RefreshAdministratorAccess();
         if (string.IsNullOrWhiteSpace(_gameExecutable) || !File.Exists(_gameExecutable))
             _gameExecutable = FindScumExecutable();
         if (string.IsNullOrWhiteSpace(_gameExecutable) || !File.Exists(_gameExecutable))
@@ -949,9 +948,7 @@ try {
             if (!await SyncAllModsAsync(showResult: true)) return;
             var mods = GetModsDirectory(); if (mods is not null) Directory.CreateDirectory(mods);
             var start = new ProcessStartInfo(_gameExecutable) { UseShellExecute = true, WorkingDirectory = Path.GetDirectoryName(_gameExecutable)! };
-            start.ArgumentList.Add("-log");
             start.ArgumentList.Add("-fileopenlog");
-            start.ArgumentList.Add("-nobattleye");
             Process.Start(start);
         }
         catch (Exception ex) { MessageBox.Show("Не удалось запустить SCUM:\n" + ex.Message, "Ошибка запуска", MessageBoxButton.OK, MessageBoxImage.Error); }
