@@ -54,6 +54,7 @@
                     <Button Style="{StaticResource NavButton}" Content="▦    Каталог модов" Tag="Catalog" Click="Navigate_Click" FontSize="14" Padding="16,15"/>
                     <Button Style="{StaticResource NavButton}" Content="◈    Установленные моды" Tag="Installed" Click="Navigate_Click" FontSize="14" Padding="16,15"/>
                     <Button Style="{StaticResource NavButton}" Content="⇩    Загрузки" Tag="Downloads" Click="Navigate_Click" FontSize="14" Padding="16,15"/>
+                    <Button x:Name="AdminNavButton" Style="{StaticResource NavButton}" Content="⚔    Команды Администраторов" Tag="Admins" Click="Navigate_Click" FontSize="13" Padding="16,15" Visibility="Collapsed"/>
                     <TextBlock Style="{StaticResource Eyebrow}" Text="ПОМОЩЬ И НАСТРОЙКА" Margin="13,28,0,11"/>
                     <Button Style="{StaticResource NavButton}" Content="◉    Сообщество" Tag="News" Click="Navigate_Click" FontSize="14" Padding="16,15"/>
                     <Button Style="{StaticResource NavButton}" Content="⚙    Настройки" Tag="Settings" Click="Navigate_Click" FontSize="14" Padding="16,15"/>
@@ -170,6 +171,21 @@
                         <Border x:Name="EmptyState" Background="#15141F" BorderBrush="#302A3D" BorderThickness="1" CornerRadius="15" Padding="25" Margin="0,12,0,0" Visibility="Collapsed">
                             <StackPanel><TextBlock Text="Здесь появятся моды сообщества" FontSize="18" FontWeight="Bold"/><TextBlock Text="Сейчас каталог ожидает подключения общего HTTPS-источника модов." Foreground="{StaticResource Muted}" Margin="0,9,0,0" TextWrapping="Wrap" FontSize="12"/></StackPanel>
                         </Border>
+                    </StackPanel>
+                    <StackPanel x:Name="AdminPagePanel" Visibility="Collapsed" Margin="0,4,0,0">
+                        <TextBlock Text="СПЕЦИАЛЬНЫЕ ВОЗМОЖНОСТИ" Foreground="#D18AE8" FontSize="10" FontWeight="Bold"/>
+                        <TextBlock Text="Команды Администраторов" FontSize="27" FontWeight="Black" Margin="0,7,0,8"/>
+                        <TextBlock Text="Нажми на изображение катаны. BLACK RAVEN переключится в SCUM, откроет игровой чат и введёт команду выдачи предмета." Foreground="#BDB5C8" FontSize="12" TextWrapping="Wrap" MaxWidth="720" Margin="0,0,0,20"/>
+                        <Button Click="SpawnAmenoma_Click" HorizontalAlignment="Left" Background="#21182C" BorderBrush="#75458B" BorderThickness="1" Padding="12" Cursor="Hand" ToolTip="Открыть чат SCUM и выполнить #SpawnItem Amenoma_Kageuchi">
+                            <StackPanel Width="250">
+                                <Border CornerRadius="10" Background="#100E17" Padding="8">
+                                    <Image Source="Assets/amenoma-icon.png" Width="220" Height="220" Stretch="Uniform"/>
+                                </Border>
+                                <TextBlock Text="AMENOMA KAGEUCHI" FontSize="15" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,13,0,4"/>
+                                <TextBlock Text="ВЫДАТЬ КАТАНУ" Foreground="#D18AE8" FontSize="10" FontWeight="Bold" HorizontalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                        <TextBlock Text="Команда: #SpawnItem Amenoma_Kageuchi" Foreground="#8E879A" FontSize="11" Margin="0,13,0,0"/>
                     </StackPanel>
                 </Grid>
             </ScrollViewer>

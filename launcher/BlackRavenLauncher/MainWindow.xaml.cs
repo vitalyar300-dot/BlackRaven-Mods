@@ -9,6 +9,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Input;
+using System.Runtime.InteropServices;
 
 namespace BlackRavenLauncher;
 
@@ -17,7 +18,51 @@ public partial class MainWindow : Window
     private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromMinutes(15) };
     private static Mutex? _instanceMutex;
     private bool _ownsInstanceMutex;
-    private const string CurrentVersion = "0.4.8";
+    private const string CurrentVersion = "0.4.9";
+    private const string AmenomaSpawnCommand = "#SpawnItem Amenoma_Kageuchi";
+    private static readonly HashSet<ulong> AdministratorSteamIds = new()
+    {
+        76561199189463427UL,
+        76561198822464473UL,
+        76561199625617298UL
+    };
+
+    [DllImport("user32.dll")]
+    private static extern bool SetForegroundWindow(IntPtr hWnd);
+    [DllImport("user32.dll")]
+    private static extern bool ShowWindowAsync(IntPtr hWnd, int nCmdShow);
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern uint SendInput(uint count, INPUT[] inputs, int size);
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct INPUT
+    {
+        public uint type;
+        public InputUnion data;
+    }
+
+    // INPUT contains a 32-byte union on x64 even when only keyboard events are used.
+    [StructLayout(LayoutKind.Explicit, Size = 32)]
+    private struct InputUnion
+    {
+        [FieldOffset(0)] public KEYBDINPUT keyboard;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct KEYBDINPUT
+    {
+        public ushort virtualKey;
+        public ushort scanCode;
+        public uint flags;
+        public uint time;
+        public IntPtr extraInfo;
+    }
+
+    private const uint InputKeyboard = 1;
+    private const uint KeyeventKeyup = 0x0002;
+    private const uint KeyeventUnicode = 0x0004;
+    private const ushort VkReturn = 0x0D;
+    private const ushort VkT = 0x54;
     private const string LatestReleaseApi = "https://api.github.com/repos/vitalyar300-dot/BlackRaven-Mods/releases/latest";
     private const string DefaultManifestUrl = "https://raw.githubusercontent.com/vitalyar300-dot/BlackRaven-Mods/main/manifest.json";
     private readonly string _dataDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "BlackRavenLauncher");
@@ -56,6 +101,7 @@ public partial class MainWindow : Window
             _gameExecutable = FindScumExecutable();
         SaveSettings();
         UpdateGameStatus();
+        RefreshAdministratorAccess();
         RenderCards();
     }
 
@@ -401,9 +447,17 @@ try {
     private void Navigate_Click(object sender, RoutedEventArgs e)
     {
         if (sender is not Button button || button.Tag is not string page) return;
+        RefreshAdministratorAccess();
+        if (page == "Admins" && !IsCurrentUserAdministrator())
+        {
+            MessageBox.Show("Вкладка доступна только авторизованным администраторам Black Raven.", "Нет доступа", MessageBoxButton.OK, MessageBoxImage.Warning);
+            ShowHome();
+            return;
+        }
         if (page == "Home") { ShowHome(); return; }
         HomePage.Visibility = Visibility.Collapsed; ContentPage.Visibility = Visibility.Visible;
-        ContentTitle.Text = page switch { "Catalog" => "КАТАЛОГ МОДОВ", "Installed" => "МОИ МОДЫ", "Profiles" => "ПРОФИЛИ СБОРОК", "Downloads" => "ЗАГРУЗКИ", "News" => "НОВОСТИ СООБЩЕСТВА", "Settings" => "НАСТРОЙКИ ЛАУНЧЕРА", _ => "BLACK RAVEN" };
+        AdminPagePanel.Visibility = page == "Admins" ? Visibility.Visible : Visibility.Collapsed;
+        ContentTitle.Text = page switch { "Catalog" => "КАТАЛОГ МОДОВ", "Installed" => "МОИ МОДЫ", "Profiles" => "ПРОФИЛИ СБОРОК", "Downloads" => "ЗАГРУЗКИ", "News" => "НОВОСТИ СООБЩЕСТВА", "Settings" => "НАСТРОЙКИ ЛАУНЧЕРА", "Admins" => "КОМАНДЫ АДМИНИСТРАТОРОВ", _ => "BLACK RAVEN" };
         PageCaption.Text = ContentTitle.Text;
         ContentSubtitle.Text = page switch { "Catalog" => "Моды скачиваются из доверенного HTTPS-каталога сообщества", "Installed" => "Файлы, установленные в папку ~mods", "Profiles" => "Профили модов сообщества", "Downloads" => "Статус загрузок и установки", "News" => "Новости Black Raven Community", "Settings" => "Путь к игре и адресу каталога модов", _ => "" };
         SearchBox.Visibility = page == "Catalog" ? Visibility.Visible : Visibility.Collapsed;
@@ -417,7 +471,103 @@ try {
         else if (page == "News") ShowInfo("Новости Black Raven", "Лента сообщества подключается отдельно от каталога модов.");
     }
 
-    private void ShowHome() { ContentPage.Visibility = Visibility.Collapsed; HomePage.Visibility = Visibility.Visible; PageCaption.Text = "ГЛАВНАЯ"; }
+    private static ulong? GetCurrentSteamId()
+    {
+        try
+        {
+            using var key = Registry.CurrentUser.OpenSubKey(@"Software\Valve\Steam\ActiveProcess");
+            var accountValue = key?.GetValue("ActiveUser");
+            if (accountValue is null || !ulong.TryParse(Convert.ToString(accountValue), out var accountId) || accountId == 0)
+                return null;
+            if (!int.TryParse(Convert.ToString(key?.GetValue("pid")), out var steamProcessId)
+                || steamProcessId <= 0
+                || !int.TryParse(Convert.ToString(key?.GetValue("Universe")), out var universe)
+                || universe != 1)
+                return null;
+            using var steamProcess = Process.GetProcessById(steamProcessId);
+            if (!steamProcess.ProcessName.Equals("steam", StringComparison.OrdinalIgnoreCase))
+                return null;
+            // Steam's ActiveUser is the account ID component of the currently logged-in Steam user.
+            return 76561197960265728UL + accountId;
+        }
+        catch (ArgumentException) { return null; }
+        catch (InvalidOperationException) { return null; }
+        catch (System.ComponentModel.Win32Exception) { return null; }
+        catch { return null; }
+    }
+
+    private static bool IsCurrentUserAdministrator()
+    {
+        var steamId = GetCurrentSteamId();
+        return steamId.HasValue && AdministratorSteamIds.Contains(steamId.Value);
+    }
+
+    private void RefreshAdministratorAccess()
+    {
+        if (AdminNavButton is not null)
+            AdminNavButton.Visibility = IsCurrentUserAdministrator() ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private async void SpawnAmenoma_Click(object sender, RoutedEventArgs e)
+    {
+        if (!IsCurrentUserAdministrator())
+        {
+            RefreshAdministratorAccess();
+            ShowHome();
+            MessageBox.Show("Steam аккаунт не входит в список администраторов.", "Нет доступа", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
+        var game = Process.GetProcessesByName("SCUM").FirstOrDefault(p => p.MainWindowHandle != IntPtr.Zero);
+        if (game is null)
+        {
+            MessageBox.Show("Сначала запусти SCUM и дождись появления игрового окна, затем нажми на катану ещё раз.", "SCUM не запущена", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+
+        try
+        {
+            ShowWindowAsync(game.MainWindowHandle, 9); // SW_RESTORE
+            if (!SetForegroundWindow(game.MainWindowHandle))
+                throw new InvalidOperationException("Windows не разрешила переключиться на окно SCUM. Переключись в игру вручную и попробуй снова.");
+
+            await Task.Delay(450);
+            SendVirtualKey(VkT);
+            await Task.Delay(350);
+            SendUnicodeText(AmenomaSpawnCommand);
+            SendVirtualKey(VkReturn);
+            MessageBox.Show("Команда отправлена в игровой чат SCUM:\n\n" + AmenomaSpawnCommand, "BLACK RAVEN · Amenoma", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show("Не удалось отправить команду в SCUM:\n" + ex.Message, "BLACK RAVEN", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+    }
+
+    private static void SendVirtualKey(ushort key)
+    {
+        var inputs = new[]
+        {
+            new INPUT { type = InputKeyboard, data = new InputUnion { keyboard = new KEYBDINPUT { virtualKey = key } } },
+            new INPUT { type = InputKeyboard, data = new InputUnion { keyboard = new KEYBDINPUT { virtualKey = key, flags = KeyeventKeyup } } }
+        };
+        if (SendInput((uint)inputs.Length, inputs, Marshal.SizeOf<INPUT>()) != inputs.Length)
+            throw new InvalidOperationException("Не удалось передать нажатие клавиши в SCUM.");
+    }
+
+    private static void SendUnicodeText(string value)
+    {
+        var inputs = new List<INPUT>(value.Length * 2);
+        foreach (var character in value)
+        {
+            inputs.Add(new INPUT { type = InputKeyboard, data = new InputUnion { keyboard = new KEYBDINPUT { scanCode = character, flags = KeyeventUnicode } } });
+            inputs.Add(new INPUT { type = InputKeyboard, data = new InputUnion { keyboard = new KEYBDINPUT { scanCode = character, flags = KeyeventUnicode | KeyeventKeyup } } });
+        }
+        if (inputs.Count > 0 && SendInput((uint)inputs.Count, inputs.ToArray(), Marshal.SizeOf<INPUT>()) != inputs.Count)
+            throw new InvalidOperationException("Не удалось ввести текст команды в игровой чат.");
+    }
+
+    private void ShowHome() { AdminPagePanel.Visibility = Visibility.Collapsed; ContentPage.Visibility = Visibility.Collapsed; HomePage.Visibility = Visibility.Visible; PageCaption.Text = "ГЛАВНАЯ"; }
 
     private void ShowInfo(string title, string description)
     {
@@ -799,7 +949,9 @@ try {
             if (!await SyncAllModsAsync(showResult: true)) return;
             var mods = GetModsDirectory(); if (mods is not null) Directory.CreateDirectory(mods);
             var start = new ProcessStartInfo(_gameExecutable) { UseShellExecute = true, WorkingDirectory = Path.GetDirectoryName(_gameExecutable)! };
+            start.ArgumentList.Add("-log");
             start.ArgumentList.Add("-fileopenlog");
+            start.ArgumentList.Add("-nobattleye");
             Process.Start(start);
         }
         catch (Exception ex) { MessageBox.Show("Не удалось запустить SCUM:\n" + ex.Message, "Ошибка запуска", MessageBoxButton.OK, MessageBoxImage.Error); }
