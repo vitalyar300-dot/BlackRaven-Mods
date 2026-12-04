@@ -25,24 +25,9 @@
                      "accent":  "#713FC1",
                      "files":  [
                                    {
-                                       "name":  "pakchunk915-mebel-Craftables_P.pak",
-                                       "url":  "https://raw.githubusercontent.com/vitalyar300-dot/BlackRaven-Mods/main/files/mebel-craftables/pakchunk915-mebel-Craftables_P.pak",
-                                       "sha256":  "AE6ECEF90A0BF407F7FA8CB4FD6E1E0F31359D1CAACD14FB4EBD7824FC186AE7"
-                                   }
-                               ]
-                 },
-                 {
-                     "id":  "my-map-mod-weapons",
-                     "name":  "MyMapMod — Weapons",
-                     "description":  "Дополнительное оружие для SCUM, включая Amenoma Kageuchi.",
-                     "category":  "COMMUNITY",
-                     "version":  "1.0.0",
-                     "accent":  "#D94A4A",
-                     "files":  [
-                                   {
-                                       "name":  "pakchunk933-MyMapMod-Weapons_P.pak",
-                                       "url":  "https://raw.githubusercontent.com/vitalyar300-dot/BlackRaven-Mods/f688d8b13fe739417538861663eab72975d9160c/files/my-map-mod-weapons/pakchunk933-MyMapMod-Weapons_P.pak",
-                                       "sha256":  "BB495ACF268D345EAA0D2628803394544F44B7B75A625A3EBAB1F967753F7EFB"
+                                       "name":  "pakchunk935-mebel-Craftables_P.pak",
+                                       "url":  "https://raw.githubusercontent.com/vitalyar300-dot/BlackRaven-Mods/main/files/mebel-craftables/pakchunk935-mebel-Craftables_P.pak",
+                                       "sha256":  "E58C85A9D3223C041D93EEE173617D2E54119CEEC02FA1295F6A6BDCEED5184F"
                                    }
                                ]
                  },
@@ -56,8 +41,38 @@
                      "files":  [
                                    {
                                        "name":  "pakchunk900-perezarijadka_P.pak",
-                                       "url":  "https://raw.githubusercontent.com/vitalyar300-dot/BlackRaven-Mods/b9534cf72a455e0f913ccbad2d59f57059db222f/files/perezarijadka/pakchunk900-perezarijadka_P.pak",
+                                       "url":  "https://raw.githubusercontent.com/vitalyar300-dot/BlackRaven-Mods/main/files/perezarijadka/pakchunk900-perezarijadka_P.pak",
                                        "sha256":  "1732A3B9F5D1AD9216E56234D720887747A8F1D08EB7F6D11C7015CFADA19DD5"
+                                   }
+                               ]
+                 },
+                 {
+                     "id":  "scumstudio-registry",
+                     "name":  "SCUM Studio Registry",
+                     "description":  "Реестр предметов и данных SCUM Studio для SCUM.",
+                     "category":  "COMMUNITY",
+                     "version":  "1.0.0",
+                     "accent":  "#35B879",
+                     "files":  [
+                                   {
+                                       "name":  "pakchunk999999-ScumStudio-Registry_1000_P.pak",
+                                       "url":  "https://raw.githubusercontent.com/vitalyar300-dot/BlackRaven-Mods/main/files/scumstudio-registry/pakchunk999999-ScumStudio-Registry_1000_P.pak",
+                                       "sha256":  "2B08490026350720649A33186F6B89524B3303DBF2EB6A92594AD681393D31A3"
+                                   }
+                               ]
+                 },
+                 {
+                     "id":  "scumstudio-weapons",
+                     "name":  "SCUM Studio Weapons",
+                     "description":  "Оружейный контент SCUM Studio для SCUM.",
+                     "category":  "COMMUNITY",
+                     "version":  "1.0.0",
+                     "accent":  "#D94A4A",
+                     "files":  [
+                                   {
+                                       "name":  "pakchunk966-ScumStudioMod-Weapons_P.pak",
+                                       "url":  "https://raw.githubusercontent.com/vitalyar300-dot/BlackRaven-Mods/main/files/scumstudio-weapons/pakchunk966-ScumStudioMod-Weapons_P.pak",
+                                       "sha256":  "D62BFFD93CDF7B32161A5391D0BF76737CF627CE40E480E7E0536041D5C763C6"
                                    }
                                ]
                  }
