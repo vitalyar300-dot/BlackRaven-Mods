@@ -11,11 +11,15 @@
     <SelfContained>true</SelfContained>
     <PublishSingleFile>true</PublishSingleFile>
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
-    <IncludeAllContentForSelfExtract>true</IncludeAllContentForSelfExtract>
-    <Version>0.4.10</Version>
-    <AssemblyVersion>0.4.10.0</AssemblyVersion>
-    <FileVersion>0.4.10.0</FileVersion>
-    <InformationalVersion>0.4.10</InformationalVersion>
+    <IncludeAllContentForSelfExtract>false</IncludeAllContentForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <SatelliteResourceLanguages>ru</SatelliteResourceLanguages>
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
+    <Version>0.4.11</Version>
+    <AssemblyVersion>0.4.11.0</AssemblyVersion>
+    <FileVersion>0.4.11.0</FileVersion>
+    <InformationalVersion>0.4.11</InformationalVersion>
   </PropertyGroup>
 
   <ItemGroup>

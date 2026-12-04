@@ -18,7 +18,7 @@ public partial class MainWindow : Window
     private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromMinutes(15) };
     private static Mutex? _instanceMutex;
     private bool _ownsInstanceMutex;
-    private const string CurrentVersion = "0.4.10";
+    private const string CurrentVersion = "0.4.11";
     private const string AmenomaSpawnCommand = "#SpawnItem Amenoma_Kageuchi";
     private static readonly HashSet<ulong> AdministratorSteamIds = new()
     {
@@ -234,7 +234,7 @@ try {
         if (-not $env:BR_LAUNCHER_UPDATE_ELEVATED) {
             $env:BR_LAUNCHER_UPDATE_ELEVATED = '1'
             Write-UpdateLog 'Access denied. Requesting administrator permission.'
-            Start-Process -FilePath 'powershell.exe' -Verb RunAs -ArgumentList @('-NoProfile','-NonInteractive','-ExecutionPolicy','Bypass','-EncodedCommand','__ELEVATED_SCRIPT__')
+            Start-Process -FilePath 'powershell.exe' -Verb RunAs -ArgumentList @('-NoProfile','-NonInteractive','-EncodedCommand','__ELEVATED_SCRIPT__')
             exit
         }
         throw
@@ -267,7 +267,7 @@ try {
         var encoded = Convert.ToBase64String(Encoding.Unicode.GetBytes(script));
         var start = new ProcessStartInfo("powershell.exe")
         {
-            Arguments = "-NoProfile -NonInteractive -ExecutionPolicy Bypass -EncodedCommand " + encoded,
+            Arguments = "-NoProfile -NonInteractive -EncodedCommand " + encoded,
             UseShellExecute = false,
             CreateNoWindow = true,
             WindowStyle = ProcessWindowStyle.Hidden
@@ -373,11 +373,20 @@ try {
         {
             var fullTarget = Path.GetFullPath(target).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
             var parent = Path.GetDirectoryName(fullTarget);
-            return string.Equals(Path.GetFileName(fullTarget), "~mods", StringComparison.OrdinalIgnoreCase)
-                && parent is not null
-                && string.Equals(Path.GetFileName(parent), "Paks", StringComparison.OrdinalIgnoreCase)
-                && !string.IsNullOrWhiteSpace(_gameExecutable)
-                && File.Exists(_gameExecutable);
+            var expected = GetModsDirectory();
+            if (string.IsNullOrWhiteSpace(expected)
+                || !string.Equals(fullTarget, Path.GetFullPath(expected).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar), StringComparison.OrdinalIgnoreCase)
+                || parent is null
+                || !string.Equals(Path.GetFileName(fullTarget), "~mods", StringComparison.OrdinalIgnoreCase)
+                || !string.Equals(Path.GetFileName(parent), "Paks", StringComparison.OrdinalIgnoreCase)
+                || string.IsNullOrWhiteSpace(_gameExecutable)
+                || !File.Exists(_gameExecutable))
+                return false;
+
+            // Never follow a junction/symlink out of the selected game's Paks directory.
+            if ((File.GetAttributes(parent) & FileAttributes.ReparsePoint) != 0) return false;
+            return !Directory.Exists(fullTarget)
+                || (File.GetAttributes(fullTarget) & FileAttributes.ReparsePoint) == 0;
         }
         catch { return false; }
     }
@@ -773,6 +782,7 @@ try {
         _busy = true;
         string? staging = null;
         var quarantinedFiles = new List<(string Original, string Backup)>();
+        var installedFiles = new List<(string Path, string? Backup)>();
         DownloadProgressPanel.Visibility = Visibility.Visible;
         DownloadProgressBar.Value = 0;
         DownloadPercentText.Text = "0%";
@@ -781,12 +791,28 @@ try {
         {
             var json = await Http.GetStringAsync(_manifestUrl);
             var manifest = JsonSerializer.Deserialize<ModManifest>(json, new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
-            var requiredMods = manifest?.Mods?.Where(m => !string.IsNullOrWhiteSpace(m.Id) && !string.IsNullOrWhiteSpace(m.Name)).ToList() ?? new List<ModInfo>();
+            if (manifest?.SchemaVersion != 1 || manifest.Mods is null)
+                throw new InvalidDataException("Формат manifest.json не поддерживается. Ожидается schemaVersion = 1.");
+            var requiredMods = manifest.Mods;
             if (requiredMods.Count == 0) throw new InvalidDataException("Общий каталог пуст. Пока в manifest.json нет опубликованных обязательных модов.");
+            if (requiredMods.Any(m => m is null || string.IsNullOrWhiteSpace(m.Id) || string.IsNullOrWhiteSpace(m.Name) || m.Files is null || m.Files.Count == 0 || m.Files.Any(f => f is null)))
+                throw new InvalidDataException("В каталоге есть мод без ID, названия или файлов.");
+            if (requiredMods.GroupBy(m => m.Id, StringComparer.OrdinalIgnoreCase).Any(g => g.Count() > 1))
+                throw new InvalidDataException("В каталоге обнаружены повторяющиеся ID модов.");
             var allFiles = requiredMods.SelectMany(m => m.Files).GroupBy(f => f.Name, StringComparer.OrdinalIgnoreCase).Select(g => g.First()).ToList();
             if (allFiles.Count == 0) throw new InvalidDataException("В обязательном каталоге нет файлов PAK/SIG.");
             var duplicateNames = requiredMods.SelectMany(m => m.Files).GroupBy(f => f.Name, StringComparer.OrdinalIgnoreCase).Where(g => g.Select(f => f.Sha256).Distinct(StringComparer.OrdinalIgnoreCase).Count() > 1).Select(g => g.Key).ToArray();
             if (duplicateNames.Length > 0) throw new InvalidDataException("В манифесте разные моды используют одинаковые имена файлов с разным содержимым: " + string.Join(", ", duplicateNames));
+            foreach (var file in allFiles)
+            {
+                if (string.IsNullOrWhiteSpace(file.Sha256) || file.Sha256.Length != 64 || !file.Sha256.All(Uri.IsHexDigit))
+                    throw new InvalidDataException($"Для файла {file.Name} указана неправильная SHA-256 контрольная сумма.");
+                if (!Uri.TryCreate(file.Url, UriKind.Absolute, out var fileUri) || fileUri.Scheme != Uri.UriSchemeHttps)
+                    throw new InvalidDataException($"Для файла {file.Name} указана небезопасная или неправильная HTTPS-ссылка.");
+                var safeName = Path.GetFileName(file.Name);
+                if (string.IsNullOrWhiteSpace(safeName) || safeName != file.Name || !IsModPayload(safeName))
+                    throw new InvalidDataException("Разрешены только имена файлов .pak, .sig, .ucas и .utoc без путей к папкам.");
+            }
             if (!IsSafeModsDirectory(target)) throw new InvalidDataException("Путь папки ~mods не прошёл проверку безопасности.");
             Directory.CreateDirectory(target);
             staging = Path.Combine(_dataDirectory, "staging", Guid.NewGuid().ToString("N")); Directory.CreateDirectory(staging);
@@ -846,15 +872,21 @@ try {
                 File.Copy(staged, temp, true);
                 if (File.Exists(final))
                 {
-                    var existingHash = Convert.ToHexString(SHA256.HashData(await File.ReadAllBytesAsync(final)));
+                    var existingHash = Convert.ToHexString(await HashFileAsync(final));
                     if (existingHash.Equals(file.Sha256, StringComparison.OrdinalIgnoreCase)) { File.Delete(temp); continue; }
                     var previous = final + ".brbak";
                     File.Replace(temp, final, previous, true);
-                    var previousQuarantine = Path.Combine(_dataDirectory, "Quarantine", DateTime.Now.ToString("yyyyMMdd-HHmmss"), name);
+                    installedFiles.Add((final, previous));
+                    var previousQuarantine = Path.Combine(_dataDirectory, "Quarantine", DateTime.Now.ToString("yyyyMMdd-HHmmss-fff"), name);
                     Directory.CreateDirectory(Path.GetDirectoryName(previousQuarantine)!);
                     File.Move(previous, previousQuarantine, true);
+                    installedFiles[^1] = (final, previousQuarantine);
                 }
-                else File.Move(temp, final);
+                else
+                {
+                    File.Move(temp, final);
+                    installedFiles.Add((final, null));
+                }
             }
             // Only manage payloads inside the dedicated ~mods directory. Never touch stock Paks.
             if (!IsSafeModsDirectory(target)) throw new InvalidDataException("Путь папки ~mods не прошёл проверку безопасности.");
@@ -883,7 +915,22 @@ try {
         }
         catch (Exception ex)
         {
+            try { File.AppendAllText(Path.Combine(_dataDirectory, "launcher-errors.log"), $"[{DateTimeOffset.Now:O}] Mod synchronization failed: {ex}\r\n\r\n"); } catch { }
             var restoreErrors = new List<string>();
+            foreach (var item in installedFiles.AsEnumerable().Reverse())
+            {
+                try
+                {
+                    if (item.Backup is not null && File.Exists(item.Backup))
+                    {
+                        if (File.Exists(item.Path)) File.Delete(item.Path);
+                        Directory.CreateDirectory(Path.GetDirectoryName(item.Path)!);
+                        File.Move(item.Backup, item.Path, true);
+                    }
+                    else if (File.Exists(item.Path)) File.Delete(item.Path);
+                }
+                catch (Exception restoreError) { restoreErrors.Add($"{Path.GetFileName(item.Path)}: {restoreError.Message}"); }
+            }
             foreach (var item in quarantinedFiles.AsEnumerable().Reverse())
             {
                 try
@@ -893,11 +940,20 @@ try {
                 }
                 catch (Exception restoreError) { restoreErrors.Add(restoreError.Message); }
             }
-            var detail = restoreErrors.Count == 0 ? "Перемещённые файлы восстановлены." : "Не все файлы удалось вернуть автоматически: " + string.Join("; ", restoreErrors);
+            var detail = restoreErrors.Count == 0 ? "Исходные файлы восстановлены." : "Не все файлы удалось вернуть автоматически: " + string.Join("; ", restoreErrors);
             if (showResult) MessageBox.Show("Не удалось синхронизировать обязательные моды:\n" + ex.Message + "\n" + detail, "BLACK RAVEN", MessageBoxButton.OK, MessageBoxImage.Error);
             return false;
         }
-        finally { if (staging is not null && Directory.Exists(staging)) Directory.Delete(staging, true); _busy = false; DownloadProgressPanel.Visibility = Visibility.Collapsed; }
+        finally
+        {
+            try { if (staging is not null && Directory.Exists(staging)) Directory.Delete(staging, true); }
+            catch (Exception cleanupError)
+            {
+                try { File.AppendAllText(Path.Combine(_dataDirectory, "launcher-errors.log"), $"[{DateTimeOffset.Now:O}] Staging cleanup failed: {cleanupError}\r\n\r\n"); } catch { }
+            }
+            _busy = false;
+            DownloadProgressPanel.Visibility = Visibility.Collapsed;
+        }
     }
 
     private static async Task<byte[]> HashFileAsync(string path)

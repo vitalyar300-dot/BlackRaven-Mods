@@ -22,14 +22,33 @@ jobs:
 
       - name: Publish self-contained launcher
         shell: pwsh
-        run: dotnet publish launcher/BlackRavenLauncher/BlackRavenLauncher.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:IncludeAllContentForSelfExtract=true -o artifacts/launcher
+        run: dotnet publish launcher/BlackRavenLauncher/BlackRavenLauncher.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:IncludeAllContentForSelfExtract=false -p:EnableCompressionInSingleFile=true -p:SatelliteResourceLanguages=ru -p:DebugType=None -p:DebugSymbols=false -o artifacts/launcher
 
       - name: Prepare release assets
         shell: pwsh
+        env:
+          WINDOWS_SIGNING_PFX_BASE64: ${{ secrets.WINDOWS_SIGNING_PFX_BASE64 }}
+          WINDOWS_SIGNING_PFX_PASSWORD: ${{ secrets.WINDOWS_SIGNING_PFX_PASSWORD }}
         run: |
           $exe = 'artifacts/launcher/BlackRavenLauncher.exe'
           if (-not (Test-Path $exe)) { throw 'Published launcher EXE not found.' }
           Copy-Item $exe 'artifacts/BLACK-RAVEN.exe'
+          if ($env:WINDOWS_SIGNING_PFX_BASE64 -and $env:WINDOWS_SIGNING_PFX_PASSWORD) {
+            $pfxPath = Join-Path $env:RUNNER_TEMP 'black-raven-signing.pfx'
+            try {
+              [IO.File]::WriteAllBytes($pfxPath, [Convert]::FromBase64String($env:WINDOWS_SIGNING_PFX_BASE64))
+              $signtool = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\signtool.exe" -File |
+                Sort-Object FullName -Descending | Select-Object -First 1 -ExpandProperty FullName
+              if (-not $signtool) { throw 'Windows SDK signtool.exe was not found.' }
+              & $signtool sign /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 /f $pfxPath /p $env:WINDOWS_SIGNING_PFX_PASSWORD 'artifacts/BLACK-RAVEN.exe'
+              if ($LASTEXITCODE -ne 0) { throw 'Authenticode signing failed.' }
+              & $signtool verify /pa /v 'artifacts/BLACK-RAVEN.exe'
+              if ($LASTEXITCODE -ne 0) { throw 'Authenticode signature verification failed.' }
+            }
+            finally {
+              Remove-Item -LiteralPath $pfxPath -Force -ErrorAction SilentlyContinue
+            }
+          }
           $hash = (Get-FileHash 'artifacts/BLACK-RAVEN.exe' -Algorithm SHA256).Hash.ToLowerInvariant()
           Set-Content -Path 'artifacts/BLACK-RAVEN.exe.sha256' -Value "$hash  BLACK-RAVEN.exe" -NoNewline
 
