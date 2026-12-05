@@ -51,13 +51,13 @@
                      "name":  "SCUM Studio Registry",
                      "description":  "Реестр предметов и данных SCUM Studio для SCUM.",
                      "category":  "COMMUNITY",
-                     "version":  "1.0.0",
+                     "version":  "1.0.1",
                      "accent":  "#35B879",
                      "files":  [
                                    {
                                        "name":  "pakchunk999999-ScumStudio-Registry_1000_P.pak",
                                        "url":  "https://raw.githubusercontent.com/vitalyar300-dot/BlackRaven-Mods/main/files/scumstudio-registry/pakchunk999999-ScumStudio-Registry_1000_P.pak",
-                                       "sha256":  "2B08490026350720649A33186F6B89524B3303DBF2EB6A92594AD681393D31A3"
+                                       "sha256":  "C3715852B002CF9D3DA1974BFC9B1C780C915EFFBD892F2135D6FE3F6464C94E"
                                    }
                                ]
                  },
@@ -66,13 +66,18 @@
                      "name":  "SCUM Studio Weapons",
                      "description":  "Оружейный контент SCUM Studio для SCUM.",
                      "category":  "COMMUNITY",
-                     "version":  "1.0.0",
+                     "version":  "1.1.0",
                      "accent":  "#D94A4A",
                      "files":  [
                                    {
-                                       "name":  "pakchunk966-ScumStudioMod-Weapons_P.pak",
-                                       "url":  "https://raw.githubusercontent.com/vitalyar300-dot/BlackRaven-Mods/main/files/scumstudio-weapons/pakchunk966-ScumStudioMod-Weapons_P.pak",
-                                       "sha256":  "D62BFFD93CDF7B32161A5391D0BF76737CF627CE40E480E7E0536041D5C763C6"
+                                       "name":  "pakchunk9693-ScumStudioMod-Weapons_P.pak",
+                                       "url":  "https://raw.githubusercontent.com/vitalyar300-dot/BlackRaven-Mods/main/files/scumstudio-weapons/pakchunk9693-ScumStudioMod-Weapons_P.pak",
+                                       "sha256":  "5C96E922AD7B3F1012B0D32FC5A09695A9A58BCADF8C425F567E15B853966FCD"
+                                   },
+                                   {
+                                       "name":  "pakchunk9693-ScumStudioMod_P.pak",
+                                       "url":  "https://raw.githubusercontent.com/vitalyar300-dot/BlackRaven-Mods/main/files/scumstudio-weapons/pakchunk9693-ScumStudioMod_P.pak",
+                                       "sha256":  "33F5321DA7BAB7C6FF7408D43CEFBE9EE1A969D8DA356BE6562F536D92FEFB4C"
                                    }
                                ]
                  }

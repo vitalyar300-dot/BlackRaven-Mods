@@ -1,8 +1,8 @@
-{
+﻿{
     "id":  "scumstudio-registry",
     "name":  "SCUM Studio Registry",
     "description":  "Реестр предметов и данных SCUM Studio для SCUM.",
     "category":  "COMMUNITY",
-    "version":  "1.0.0",
+    "version":  "1.0.1",
     "accent":  "#35B879"
 }
