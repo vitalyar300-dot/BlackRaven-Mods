@@ -1,7 +1,11 @@
 param(
     [Parameter(Mandatory = $true)]
     [ValidatePattern('^https://')]
-    [string]$BaseUrl
+    [string]$BaseUrl,
+
+    [Parameter(Mandatory = $false)]
+    [ValidatePattern('^https://')]
+    [string]$LfsBaseUrl = ''
 )
 
 $ErrorActionPreference = 'Stop'
@@ -25,9 +29,17 @@ foreach ($folder in (Get-ChildItem -LiteralPath $filesRoot -Directory)) {
     foreach ($file in (Get-ChildItem -LiteralPath $folder.FullName -File | Where-Object { $_.Extension -in '.pak', '.sig' })) {
         $hash = (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash
         $relativeUrl = [Uri]::EscapeDataString($folder.Name) + '/' + [Uri]::EscapeDataString($file.Name)
+        $fileBaseUrl = $BaseUrl
+        if ($LfsBaseUrl) {
+            $relativePath = 'files/' + $folder.Name + '/' + $file.Name
+            $attribute = & git -C $root check-attr filter -- $relativePath 2>$null
+            if ($LASTEXITCODE -eq 0 -and $attribute -match ': filter: lfs$') {
+                $fileBaseUrl = $LfsBaseUrl
+            }
+        }
         $publishedFiles += [ordered]@{
             name = $file.Name
-            url = $BaseUrl.TrimEnd('/') + '/' + $relativeUrl
+            url = $fileBaseUrl.TrimEnd('/') + '/' + $relativeUrl
             sha256 = $hash
         }
     }
