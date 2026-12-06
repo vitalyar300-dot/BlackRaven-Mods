@@ -1,0 +1,8 @@
+﻿{
+  "id": "blackraven-pve-client",
+  "name": "BLACK RAVEN PVE Client",
+  "description": "Основной клиентский контент BLACK RAVEN PVE для SCUM.",
+  "category": "COMMUNITY",
+  "version": "2026.12.06",
+  "accent": "#A33B3B"
+}

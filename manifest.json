@@ -2,6 +2,26 @@
     "schemaVersion":  1,
     "mods":  [
                  {
+                     "id":  "blackraven-pve-client",
+                     "name":  "BLACK RAVEN PVE Client",
+                     "description":  "Основной клиентский контент BLACK RAVEN PVE для SCUM.",
+                     "category":  "COMMUNITY",
+                     "version":  "2026.12.06",
+                     "accent":  "#A33B3B",
+                     "files":  [
+                                   {
+                                       "name":  "BlackRavenPve_CLIENT_Core_T26_26321126_P.pak",
+                                       "url":  "https://raw.githubusercontent.com/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/BlackRavenPve_CLIENT_Core_T26_26321126_P.pak",
+                                       "sha256":  "98ECCE8109D897D5677F8349A6CA847BEB0AC76139350580FAE6ED6EBBF1F736"
+                                   },
+                                   {
+                                       "name":  "BlackRavenPve_CLIENT_Interface_T26_26321126_P.pak",
+                                       "url":  "https://raw.githubusercontent.com/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/BlackRavenPve_CLIENT_Interface_T26_26321126_P.pak",
+                                       "sha256":  "32D66E07D252FEA1B2E435729096788AE89EB0CEE8000350F0FD953493C87C73"
+                                   }
+                               ]
+                 },
+                 {
                      "id":  "cyberpunk-katana",
                      "name":  "Cyberpunk Katana",
                      "description":  "Киберпанк-катана для SCUM.",
