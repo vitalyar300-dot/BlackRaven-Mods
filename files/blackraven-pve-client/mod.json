@@ -1,7 +1,7 @@
 {
     "id":  "blackraven-pve-client",
     "name":  "BLACK RAVEN PVE — Полная сборка клиента",
-    "description":  "Полный набор из 101 клиентского PAK-файла SCUM. Обновлено 07.12.2026 после 22:00.",
+    "description":  "Полный набор из 100 клиентских PAK-файлов SCUM. Обновлено 07.12.2026 после 22:00; GlassWall Twig удалён.",
     "category":  "COMMUNITY",
     "version":  "2026.12.07-2300",
     "accent":  "#A33B3B"
