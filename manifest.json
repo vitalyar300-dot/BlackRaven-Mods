@@ -12,477 +12,572 @@
                                    {
                                        "name":  "BetterHeadLamp_P.pak",
                                        "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/BetterHeadLamp_P.pak",
-                                       "sha256":  "886C1EF70174AB167322B2D0A9ACCE30C661D0D2E61F1475EECBFEE0B2A1E862"
+                                       "sha256":  "886C1EF70174AB167322B2D0A9ACCE30C661D0D2E61F1475EECBFEE0B2A1E862",
+                                       "size":  47355
                                    },
                                    {
                                        "name":  "blackRavenPVE_CLIENT_Aircraft_T26_26321126_P.pak",
                                        "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/blackRavenPVE_CLIENT_Aircraft_T26_26321126_P.pak",
-                                       "sha256":  "1FEB65F9757C5022BBF90B3711214790DCD367E2A82D17B171E222AFD6C13BAF"
+                                       "sha256":  "1FEB65F9757C5022BBF90B3711214790DCD367E2A82D17B171E222AFD6C13BAF",
+                                       "size":  214876683
                                    },
                                    {
                                        "name":  "blackRavenPVE_CLIENT_Building_T26_26321126_P.pak",
                                        "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/blackRavenPVE_CLIENT_Building_T26_26321126_P.pak",
-                                       "sha256":  "141D060698085917008634C1609D76E359D33B2E0B7477BCFAD99832FA721386"
+                                       "sha256":  "141D060698085917008634C1609D76E359D33B2E0B7477BCFAD99832FA721386",
+                                       "size":  952776
                                    },
                                    {
                                        "name":  "blackRavenPVE_CLIENT_Crafting_T26_26321126_P.pak",
                                        "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/blackRavenPVE_CLIENT_Crafting_T26_26321126_P.pak",
-                                       "sha256":  "E204BE2DBF93D095F29D039291B80BA289136744F9780E70DF3822BAC6F29173"
+                                       "sha256":  "E204BE2DBF93D095F29D039291B80BA289136744F9780E70DF3822BAC6F29173",
+                                       "size":  16058362
                                    },
                                    {
                                        "name":  "blackRavenPVE_CLIENT_GroundVehicles_T26_26321126_P.pak",
                                        "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/blackRavenPVE_CLIENT_GroundVehicles_T26_26321126_P.pak",
-                                       "sha256":  "72FA0076353EE953C949888F8D2A09BC8E7D128F40D2FEAE8ADD1D358F4753CB"
+                                       "sha256":  "72FA0076353EE953C949888F8D2A09BC8E7D128F40D2FEAE8ADD1D358F4753CB",
+                                       "size":  284593980
                                    },
                                    {
                                        "name":  "blackRavenPVE_CLIENT_Interface_T26_26321126_P.pak",
                                        "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/blackRavenPVE_CLIENT_Interface_T26_26321126_P.pak",
-                                       "sha256":  "32D66E07D252FEA1B2E435729096788AE89EB0CEE8000350F0FD953493C87C73"
+                                       "sha256":  "32D66E07D252FEA1B2E435729096788AE89EB0CEE8000350F0FD953493C87C73",
+                                       "size":  65904956
                                    },
                                    {
                                        "name":  "blackRavenPVE_CLIENT_MH6_T26_26321126_P.pak",
                                        "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/blackRavenPVE_CLIENT_MH6_T26_26321126_P.pak",
-                                       "sha256":  "9F1F64DAD51863493272E7B310D30DFF5033EAE6EF6D133DBD2BA09C2698551D"
+                                       "sha256":  "9F1F64DAD51863493272E7B310D30DFF5033EAE6EF6D133DBD2BA09C2698551D",
+                                       "size":  13310489
                                    },
                                    {
                                        "name":  "blackRavenPVE_CLIENT_NPCs_T26_26321126_P.pak",
                                        "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/blackRavenPVE_CLIENT_NPCs_T26_26321126_P.pak",
-                                       "sha256":  "B91FAB008ADFC0651F6526216A6EA584800E7BD665F6D5E961C86657E02366B3"
+                                       "sha256":  "B91FAB008ADFC0651F6526216A6EA584800E7BD665F6D5E961C86657E02366B3",
+                                       "size":  6148480
                                    },
                                    {
                                        "name":  "blackRavenPVE_CLIENT_Pets_T26_26321126_P.pak",
                                        "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/blackRavenPVE_CLIENT_Pets_T26_26321126_P.pak",
-                                       "sha256":  "AFDFD730E2884C668A10A7C502135C678352BD683244A5C1A8B63D7275D06304"
+                                       "sha256":  "AFDFD730E2884C668A10A7C502135C678352BD683244A5C1A8B63D7275D06304",
+                                       "size":  53548142
                                    },
                                    {
                                        "name":  "blackRavenPVE_CLIENT_Raptor_T26_26321126_P.pak",
                                        "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/blackRavenPVE_CLIENT_Raptor_T26_26321126_P.pak",
-                                       "sha256":  "7F3F65AE3DEF925926746678D507D0BA966764B0124105A5E7C5861D3E36905D"
+                                       "sha256":  "7F3F65AE3DEF925926746678D507D0BA966764B0124105A5E7C5861D3E36905D",
+                                       "size":  254670914
                                    },
                                    {
                                        "name":  "blackRavenPVE_CLIENT_Skyline_T26_26321126_P.pak",
                                        "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/blackRavenPVE_CLIENT_Skyline_T26_26321126_P.pak",
-                                       "sha256":  "8B43A5A7E36C8577E65898E42FDD9F3DCE36856EAEE8E68CBD21D11C3CB76F24"
+                                       "sha256":  "8B43A5A7E36C8577E65898E42FDD9F3DCE36856EAEE8E68CBD21D11C3CB76F24",
+                                       "size":  56374472
                                    },
                                    {
                                        "name":  "blackRavenPVE_CLIENT_Tank_T26_26321126_P.pak",
                                        "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/blackRavenPVE_CLIENT_Tank_T26_26321126_P.pak",
-                                       "sha256":  "F5C193FB71DAB154413AE524BADB66701986A607E1F6633A753864DF9A91BF42"
+                                       "sha256":  "F5C193FB71DAB154413AE524BADB66701986A607E1F6633A753864DF9A91BF42",
+                                       "size":  61758475
                                    },
                                    {
                                        "name":  "blackRavenPVE_CLIENT_Watercraft_T26_26321126_P.pak",
                                        "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/blackRavenPVE_CLIENT_Watercraft_T26_26321126_P.pak",
-                                       "sha256":  "DB7A80C78CE0A22FA4A65B6413147C6A316D296EF89E876964FD362A75B15E41"
+                                       "sha256":  "DB7A80C78CE0A22FA4A65B6413147C6A316D296EF89E876964FD362A75B15E41",
+                                       "size":  16533976
                                    },
                                    {
                                        "name":  "blackRavenPVE_CLIENT_Weapons_T26_26321126_P.pak",
                                        "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/blackRavenPVE_CLIENT_Weapons_T26_26321126_P.pak",
-                                       "sha256":  "4E448AC6524540B1AE25D4C526F3FE7D5BFED0842006691CDE3B784E1E0AB22F"
+                                       "sha256":  "4E448AC6524540B1AE25D4C526F3FE7D5BFED0842006691CDE3B784E1E0AB22F",
+                                       "size":  174168529
                                    },
                                    {
                                        "name":  "blackRavenPVE_LockStackSafety_R1_26321131_P.pak",
                                        "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/blackRavenPVE_LockStackSafety_R1_26321131_P.pak",
-                                       "sha256":  "AE9D66B6628C2D00F39730DFDC92E5AA05D886A96A68F686A7463E6E54659AA2"
+                                       "sha256":  "AE9D66B6628C2D00F39730DFDC92E5AA05D886A96A68F686A7463E6E54659AA2",
+                                       "size":  1909596
                                    },
                                    {
                                        "name":  "blackRavenPVE_SquadRespawn_Base_R6_26321241_P.pak",
                                        "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/blackRavenPVE_SquadRespawn_Base_R6_26321241_P.pak",
-                                       "sha256":  "CC02A688C9BDFFE08E7737247B489CAB8DCA3BFE5D94B3432E1C5660AE0C1F1F"
+                                       "sha256":  "CC02A688C9BDFFE08E7737247B489CAB8DCA3BFE5D94B3432E1C5660AE0C1F1F",
+                                       "size":  14969
                                    },
                                    {
                                        "name":  "Craftable_Refrigerator_v1.0.0_P.pak",
                                        "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/Craftable_Refrigerator_v1.0.0_P.pak",
-                                       "sha256":  "D20AFE9D02D5AC3B1AE9D7C07D4D443FA04A2EF256BA7BFFF0C580D2C547D304"
+                                       "sha256":  "D20AFE9D02D5AC3B1AE9D7C07D4D443FA04A2EF256BA7BFFF0C580D2C547D304",
+                                       "size":  29119
                                    },
                                    {
                                        "name":  "ElevatorMOD.pak",
                                        "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/ElevatorMOD.pak",
-                                       "sha256":  "527FA80AF28EAA00817E71ABB1C160E08BE7096870A845FA2ECE635403E5C3FD"
+                                       "sha256":  "527FA80AF28EAA00817E71ABB1C160E08BE7096870A845FA2ECE635403E5C3FD",
+                                       "size":  149535
                                    },
                                    {
                                        "name":  "FoodCommandADMIN-byKZ.pak",
                                        "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/FoodCommandADMIN-byKZ.pak",
-                                       "sha256":  "E57A7C4C1A3E3A0709F48668C942A87E8F16D239145B1D8B4BC66292B347CC02"
+                                       "sha256":  "E57A7C4C1A3E3A0709F48668C942A87E8F16D239145B1D8B4BC66292B347CC02",
+                                       "size":  3722
                                    },
                                    {
                                        "name":  "Grapple_26321129_P.pak",
                                        "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/Grapple_26321129_P.pak",
-                                       "sha256":  "7CA966DE222FA1C37AA4CBA595764AF4F196B63CAF3C8A7D8F539F7AFB341C52"
+                                       "sha256":  "7CA966DE222FA1C37AA4CBA595764AF4F196B63CAF3C8A7D8F539F7AFB341C52",
+                                       "size":  7647619
                                    },
                                    {
                                        "name":  "H311_LockSaw_26321127_P.pak",
                                        "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/H311_LockSaw_26321127_P.pak",
-                                       "sha256":  "27277031D8CE132CDC7CF0D722F3D0E845450A417063E4918EB034903C93B99F"
+                                       "sha256":  "27277031D8CE132CDC7CF0D722F3D0E845450A417063E4918EB034903C93B99F",
+                                       "size":  5176290
                                    },
                                    {
                                        "name":  "Hikingbag2x0.45_P.pak",
                                        "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/Hikingbag2x0.45_P.pak",
-                                       "sha256":  "0139B5C679A1E4BFFD5559343E38EA4463703A4BE2E47BBBA135962927EF7C81"
+                                       "sha256":  "0139B5C679A1E4BFFD5559343E38EA4463703A4BE2E47BBBA135962927EF7C81",
+                                       "size":  74039
                                    },
                                    {
                                        "name":  "ImprovisedRefineryMOd.pak",
                                        "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/ImprovisedRefineryMOd.pak",
-                                       "sha256":  "67EED333C8A4F2069CABAF4E542086C6C0BE1B9257FF65654FE73846C3A25DA1"
+                                       "sha256":  "67EED333C8A4F2069CABAF4E542086C6C0BE1B9257FF65654FE73846C3A25DA1",
+                                       "size":  140473
                                    },
                                    {
                                        "name":  "JP_Boat_Lancha_998_P.pak",
                                        "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/JP_Boat_Lancha_998_P.pak",
-                                       "sha256":  "1463C46AD5EAC57154BF09E58F13C1D83E22D00280C5F0C747C60005262C2225"
+                                       "sha256":  "1463C46AD5EAC57154BF09E58F13C1D83E22D00280C5F0C747C60005262C2225",
+                                       "size":  8851519
                                    },
                                    {
                                        "name":  "JP_Car_Bron1_997_P.pak",
                                        "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/JP_Car_Bron1_997_P.pak",
-                                       "sha256":  "920D20291ACC55A1B06FE8917D8CBC40A68FBB5E43F809BFE911801D7860F707"
+                                       "sha256":  "920D20291ACC55A1B06FE8917D8CBC40A68FBB5E43F809BFE911801D7860F707",
+                                       "size":  14155116
                                    },
                                    {
                                        "name":  "JP_Car_Bron1_998_P.pak",
                                        "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/JP_Car_Bron1_998_P.pak",
-                                       "sha256":  "3202384D341A92C5AA5FAD4DEBDB295BDE1ECD6F8C5C97DDF59401AF02EC2553"
+                                       "sha256":  "3202384D341A92C5AA5FAD4DEBDB295BDE1ECD6F8C5C97DDF59401AF02EC2553",
+                                       "size":  21703640
                                    },
                                    {
                                        "name":  "JP_Car_Cama1_997_P.pak",
                                        "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/JP_Car_Cama1_997_P.pak",
-                                       "sha256":  "DDD94561ADBCBF36C266B331431CFA44F0C5187B537F1E535BCC0E09CE4C750E"
+                                       "sha256":  "DDD94561ADBCBF36C266B331431CFA44F0C5187B537F1E535BCC0E09CE4C750E",
+                                       "size":  9341734
                                    },
                                    {
                                        "name":  "JP_Car_Cama1_998_P.pak",
                                        "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/JP_Car_Cama1_998_P.pak",
-                                       "sha256":  "7A615AE9A9BB762D07C025938FD8E4294C4AB0E4EA83634FFA63A7DEB44A89AC"
+                                       "sha256":  "7A615AE9A9BB762D07C025938FD8E4294C4AB0E4EA83634FFA63A7DEB44A89AC",
+                                       "size":  8691954
                                    },
                                    {
                                        "name":  "JP_Car_Glad1_997_P.pak",
                                        "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/JP_Car_Glad1_997_P.pak",
-                                       "sha256":  "9D138D8A6DAD74AD0583BF5CC1E516FA1BCBD67DEFE728EFF24BE5FFF10BA242"
+                                       "sha256":  "9D138D8A6DAD74AD0583BF5CC1E516FA1BCBD67DEFE728EFF24BE5FFF10BA242",
+                                       "size":  21072758
                                    },
                                    {
                                        "name":  "JP_Car_Glad1_998_P.pak",
                                        "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/JP_Car_Glad1_998_P.pak",
-                                       "sha256":  "9AD6CBB8E03B0D8A41B4CA6CDF8877CA9B5A14B98D553C4CB0B7991CC6402056"
+                                       "sha256":  "9AD6CBB8E03B0D8A41B4CA6CDF8877CA9B5A14B98D553C4CB0B7991CC6402056",
+                                       "size":  29261824
                                    },
                                    {
                                        "name":  "JP_Car_Humv1_997_P.pak",
                                        "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/JP_Car_Humv1_997_P.pak",
-                                       "sha256":  "40511071AD75F8265F38FFFA4A6E88A5E3172851FB4FC74F667285AF0EC5C1C5"
+                                       "sha256":  "40511071AD75F8265F38FFFA4A6E88A5E3172851FB4FC74F667285AF0EC5C1C5",
+                                       "size":  3290118
                                    },
                                    {
                                        "name":  "JP_Car_Humv1_998_P.pak",
                                        "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/JP_Car_Humv1_998_P.pak",
-                                       "sha256":  "2F185C071FC2AB773C05FF174B43348380A9178F194C12B3C521E5BBFD4E8AAF"
+                                       "sha256":  "2F185C071FC2AB773C05FF174B43348380A9178F194C12B3C521E5BBFD4E8AAF",
+                                       "size":  25700848
                                    },
                                    {
                                        "name":  "JP_Car_JPPKW_997_P.pak",
                                        "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/JP_Car_JPPKW_997_P.pak",
-                                       "sha256":  "E1095D0CAE2E8D52A418E55396CD9B58B124487DD036F7D83D09766210E16EF0"
+                                       "sha256":  "E1095D0CAE2E8D52A418E55396CD9B58B124487DD036F7D83D09766210E16EF0",
+                                       "size":  40185171
                                    },
                                    {
                                        "name":  "JP_Car_JPSUW_997_P.pak",
                                        "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/JP_Car_JPSUW_997_P.pak",
-                                       "sha256":  "723585F8AD0DF02F02D76D1FED44DED3E8A1EBF6C20665D46D9FC3B6F2BA5B78"
+                                       "sha256":  "723585F8AD0DF02F02D76D1FED44DED3E8A1EBF6C20665D46D9FC3B6F2BA5B78",
+                                       "size":  44874194
                                    },
                                    {
                                        "name":  "JP_Car_Kerax_997_P.pak",
                                        "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/JP_Car_Kerax_997_P.pak",
-                                       "sha256":  "ED8F83575A27D469E786F0C473BD241A524CE44A4BCB488E2CC272A88350C3CA"
+                                       "sha256":  "ED8F83575A27D469E786F0C473BD241A524CE44A4BCB488E2CC272A88350C3CA",
+                                       "size":  18887397
                                    },
                                    {
                                        "name":  "JP_Car_Kerax_998_P.pak",
                                        "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/JP_Car_Kerax_998_P.pak",
-                                       "sha256":  "7A8754A99EB7835C1A3E6CB16557A56C2549050BE81D623FFAC296A12D6CCC7A"
+                                       "sha256":  "7A8754A99EB7835C1A3E6CB16557A56C2549050BE81D623FFAC296A12D6CCC7A",
+                                       "size":  6988304
                                    },
                                    {
                                        "name":  "JP_Car_Mona1_997_P.pak",
                                        "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/JP_Car_Mona1_997_P.pak",
-                                       "sha256":  "E1AADFC462656AD477BDDB99787F2E95916914F4C13CF25DBFFE19221FC6741D"
+                                       "sha256":  "E1AADFC462656AD477BDDB99787F2E95916914F4C13CF25DBFFE19221FC6741D",
+                                       "size":  17456198
                                    },
                                    {
                                        "name":  "JP_Car_Mona1_998_P.pak",
                                        "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/JP_Car_Mona1_998_P.pak",
-                                       "sha256":  "016B7E47E4DBB3BB015A10240D523C59315ACB97D45CFF6074DB59857E94B4DE"
+                                       "sha256":  "016B7E47E4DBB3BB015A10240D523C59315ACB97D45CFF6074DB59857E94B4DE",
+                                       "size":  11275665
                                    },
                                    {
                                        "name":  "JP_Car_MotorTrator_Sons_P.pak",
                                        "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/JP_Car_MotorTrator_Sons_P.pak",
-                                       "sha256":  "81CA24962A2AA9D7847FE7CBDF988BFB702D375518B19F06615985B77D49F6E9"
+                                       "sha256":  "81CA24962A2AA9D7847FE7CBDF988BFB702D375518B19F06615985B77D49F6E9",
+                                       "size":  1806423
                                    },
                                    {
                                        "name":  "JP_Car_Taco1_997_P.pak",
                                        "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/JP_Car_Taco1_997_P.pak",
-                                       "sha256":  "592A44598CCEC3F7AE01E6D45B0255C4DCE0030F8CC15C29F5E68BE5185BED60"
+                                       "sha256":  "592A44598CCEC3F7AE01E6D45B0255C4DCE0030F8CC15C29F5E68BE5185BED60",
+                                       "size":  15190069
                                    },
                                    {
                                        "name":  "JP_Car_Taco1_998_P.pak",
                                        "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/JP_Car_Taco1_998_P.pak",
-                                       "sha256":  "2894E8EFD65ACBBFF16746A5CCFB7C87B3A13FF549B4048BFB9D19752A71E8C4"
+                                       "sha256":  "2894E8EFD65ACBBFF16746A5CCFB7C87B3A13FF549B4048BFB9D19752A71E8C4",
+                                       "size":  13584765
                                    },
                                    {
                                        "name":  "JP_Car_Terr1_997_P.pak",
                                        "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/JP_Car_Terr1_997_P.pak",
-                                       "sha256":  "BB68370294A3AE5A590DFB95703781C311BAE09666FCAB1401BCAE896009C7EF"
+                                       "sha256":  "BB68370294A3AE5A590DFB95703781C311BAE09666FCAB1401BCAE896009C7EF",
+                                       "size":  20130773
                                    },
                                    {
                                        "name":  "JP_Car_Terr1_998_P.pak",
                                        "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/JP_Car_Terr1_998_P.pak",
-                                       "sha256":  "D0CF85DCB6ADB979ECF77DF29A37C8B4E9D3DEC7E93A90CBA11A43F684B3FAF8"
+                                       "sha256":  "D0CF85DCB6ADB979ECF77DF29A37C8B4E9D3DEC7E93A90CBA11A43F684B3FAF8",
+                                       "size":  7797195
                                    },
                                    {
                                        "name":  "JP_Car_Tran1_997_P.pak",
                                        "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/JP_Car_Tran1_997_P.pak",
-                                       "sha256":  "257B0F373C6192DEEB2026662E0E2FF46EFFB6E8011CAB1F5AD98019368693E8"
+                                       "sha256":  "257B0F373C6192DEEB2026662E0E2FF46EFFB6E8011CAB1F5AD98019368693E8",
+                                       "size":  11017589
                                    },
                                    {
                                        "name":  "JP_Car_Tran1_998_P.pak",
                                        "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/JP_Car_Tran1_998_P.pak",
-                                       "sha256":  "F85B0CB27B4F4DF0C04D37E993C4BBACA8AAB1A95CDF9B856081190F36682748"
+                                       "sha256":  "F85B0CB27B4F4DF0C04D37E993C4BBACA8AAB1A95CDF9B856081190F36682748",
+                                       "size":  14975687
                                    },
                                    {
                                        "name":  "JP_Car_Ural63_996_P.pak",
                                        "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/JP_Car_Ural63_996_P.pak",
-                                       "sha256":  "9A5D22AF2E6650FF27BF2EE627595F84147C218E0315F83928F0CF28A7235407"
+                                       "sha256":  "9A5D22AF2E6650FF27BF2EE627595F84147C218E0315F83928F0CF28A7235407",
+                                       "size":  12067588
                                    },
                                    {
                                        "name":  "JP_Car_Ural63_997_P.pak",
                                        "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/JP_Car_Ural63_997_P.pak",
-                                       "sha256":  "C0D6D436851E1CA1AB14A881D60066472C42A792991460C71ADF394A7FDF4DA7"
+                                       "sha256":  "C0D6D436851E1CA1AB14A881D60066472C42A792991460C71ADF394A7FDF4DA7",
+                                       "size":  23384275
                                    },
                                    {
                                        "name":  "JP_Car_Ural63_998_P.pak",
                                        "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/JP_Car_Ural63_998_P.pak",
-                                       "sha256":  "2A8EAA831339DBC432AC50E036D15237E9E88A00C2CAAAD5A4D39440CB16C79E"
+                                       "sha256":  "2A8EAA831339DBC432AC50E036D15237E9E88A00C2CAAAD5A4D39440CB16C79E",
+                                       "size":  24016663
                                    },
                                    {
                                        "name":  "JP_Car_Wago1_997_P.pak",
                                        "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/JP_Car_Wago1_997_P.pak",
-                                       "sha256":  "31EA20D8DF52FEC590C8350E57F5805805D1F60138EB041F85EDAA6B81128368"
+                                       "sha256":  "31EA20D8DF52FEC590C8350E57F5805805D1F60138EB041F85EDAA6B81128368",
+                                       "size":  20177884
                                    },
                                    {
                                        "name":  "JP_Car_Wago1_998_P.pak",
                                        "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/JP_Car_Wago1_998_P.pak",
-                                       "sha256":  "5485BC91F8E4D21350F8DD7EED3EDC1EF3D28767D354CE96B6CB18223D03CE7D"
+                                       "sha256":  "5485BC91F8E4D21350F8DD7EED3EDC1EF3D28767D354CE96B6CB18223D03CE7D",
+                                       "size":  8077569
                                    },
                                    {
                                        "name":  "JP_Car_Zil131_998_P.pak",
                                        "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/JP_Car_Zil131_998_P.pak",
-                                       "sha256":  "2AD7893BD7A9449BFDE9EA8D279CCDD0182BA6288A1D4D42C0E2D833EA5910CB"
+                                       "sha256":  "2AD7893BD7A9449BFDE9EA8D279CCDD0182BA6288A1D4D42C0E2D833EA5910CB",
+                                       "size":  5745239
                                    },
                                    {
                                        "name":  "JP_Firearm_BetterSuppressors_998_P.pak",
                                        "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/JP_Firearm_BetterSuppressors_998_P.pak",
-                                       "sha256":  "E68C6F468B9F1F5FEB874CC56938B3A1099B3CB3536DDD91726C780C72051B4F"
+                                       "sha256":  "E68C6F468B9F1F5FEB874CC56938B3A1099B3CB3536DDD91726C780C72051B4F",
+                                       "size":  114624
                                    },
                                    {
                                        "name":  "JP_Firearm_F357_998_P.pak",
                                        "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/JP_Firearm_F357_998_P.pak",
-                                       "sha256":  "D1DFE40C332E533E91363D2A27FE3D8288117CC4F23FA9DC5AC3DA0C963055FF"
+                                       "sha256":  "D1DFE40C332E533E91363D2A27FE3D8288117CC4F23FA9DC5AC3DA0C963055FF",
+                                       "size":  26921153
                                    },
                                    {
                                        "name":  "JP_Firearm_FN57_998_P.pak",
                                        "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/JP_Firearm_FN57_998_P.pak",
-                                       "sha256":  "30C52F5A7F38BDA36532618FCDFE1C0CA7E97857E1CBF1E42C64FAF0F778A7C8"
+                                       "sha256":  "30C52F5A7F38BDA36532618FCDFE1C0CA7E97857E1CBF1E42C64FAF0F778A7C8",
+                                       "size":  24983219
                                    },
                                    {
                                        "name":  "JP_Firearm_HBDG_998_P.pak",
                                        "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/JP_Firearm_HBDG_998_P.pak",
-                                       "sha256":  "3967674F2FAEDF333E22474A0D7C0AC3F60F2F5F31BDC28AE675EA1FAB19FABC"
+                                       "sha256":  "3967674F2FAEDF333E22474A0D7C0AC3F60F2F5F31BDC28AE675EA1FAB19FABC",
+                                       "size":  99086128
                                    },
                                    {
                                        "name":  "JP_Firearm_LVOA_C_997_P.pak",
                                        "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/JP_Firearm_LVOA_C_997_P.pak",
-                                       "sha256":  "77B5A24D0F4BCFD51DCD7A9F9FCEB48E8B99B715BDA4BCB6A2BBAD471CC0A26D"
+                                       "sha256":  "77B5A24D0F4BCFD51DCD7A9F9FCEB48E8B99B715BDA4BCB6A2BBAD471CC0A26D",
+                                       "size":  30257595
                                    },
                                    {
                                        "name":  "JP_Firearm_Mag_J308_998_P.pak",
                                        "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/JP_Firearm_Mag_J308_998_P.pak",
-                                       "sha256":  "2C591D6F2393972EBFE03E62B12EA4F1B6A4893107079FE897D78CABE1388495"
+                                       "sha256":  "2C591D6F2393972EBFE03E62B12EA4F1B6A4893107079FE897D78CABE1388495",
+                                       "size":  4031932
                                    },
                                    {
                                        "name":  "JP_Firearm_MDRX_998_P.pak",
                                        "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/JP_Firearm_MDRX_998_P.pak",
-                                       "sha256":  "A01657D197E5516E0DD555E595A3CA16BE77C80814FD682B2B32774C08B2B91F"
+                                       "sha256":  "A01657D197E5516E0DD555E595A3CA16BE77C80814FD682B2B32774C08B2B91F",
+                                       "size":  96995348
                                    },
                                    {
                                        "name":  "JP_Firearm_MK14_998_P.pak",
                                        "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/JP_Firearm_MK14_998_P.pak",
-                                       "sha256":  "0DD8F0A5932D66C2ECD56116E00087ACB8CE6DCA8916BC4D0CC398EFCBB8061F"
+                                       "sha256":  "0DD8F0A5932D66C2ECD56116E00087ACB8CE6DCA8916BC4D0CC398EFCBB8061F",
+                                       "size":  79852723
                                    },
                                    {
                                        "name":  "JP_Firearm_MKRVal_998_P.pak",
                                        "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/JP_Firearm_MKRVal_998_P.pak",
-                                       "sha256":  "9CBDD2F076B24F2112519C3D2E178DF69337CF430A8458B74EC76EF37F3D1F8C"
+                                       "sha256":  "9CBDD2F076B24F2112519C3D2E178DF69337CF430A8458B74EC76EF37F3D1F8C",
+                                       "size":  3101951
                                    },
                                    {
                                        "name":  "JP_Firearm_PH56_998_P.pak",
                                        "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/JP_Firearm_PH56_998_P.pak",
-                                       "sha256":  "17F64B95570A44F3C22793798B450F93CA0AE826211ED853B07352A1ABF44F15"
+                                       "sha256":  "17F64B95570A44F3C22793798B450F93CA0AE826211ED853B07352A1ABF44F15",
+                                       "size":  79058447
                                    },
                                    {
                                        "name":  "JP_Firearm_PP1901_998_P.pak",
                                        "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/JP_Firearm_PP1901_998_P.pak",
-                                       "sha256":  "52364745216EF97D6A86AE555283A84016D315D498B2C4190E5D1AACE9BD4E15"
+                                       "sha256":  "52364745216EF97D6A86AE555283A84016D315D498B2C4190E5D1AACE9BD4E15",
+                                       "size":  24858081
                                    },
                                    {
                                        "name":  "JP_Firearm_RD704_998_P.pak",
                                        "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/JP_Firearm_RD704_998_P.pak",
-                                       "sha256":  "8B22C8370B4E0E87695754AE91D17189BC8A2366F4A15E29247FE55787CFCE7F"
+                                       "sha256":  "8B22C8370B4E0E87695754AE91D17189BC8A2366F4A15E29247FE55787CFCE7F",
+                                       "size":  9692758
                                    },
                                    {
                                        "name":  "JP_Firearm_SMCX_998_P.pak",
                                        "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/JP_Firearm_SMCX_998_P.pak",
-                                       "sha256":  "31DE015B031B5EDBBCCFE50379852571838E9C57BF89F5140800683FEF5CA5B5"
+                                       "sha256":  "31DE015B031B5EDBBCCFE50379852571838E9C57BF89F5140800683FEF5CA5B5",
+                                       "size":  104076088
                                    },
                                    {
                                        "name":  "JP_Firearm_SR25T_998_P.pak",
                                        "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/JP_Firearm_SR25T_998_P.pak",
-                                       "sha256":  "BDC522993ED33F9069B32C14CCE198E70F6F46800401F22C2B694E48249813E3"
+                                       "sha256":  "BDC522993ED33F9069B32C14CCE198E70F6F46800401F22C2B694E48249813E3",
+                                       "size":  25493300
                                    },
                                    {
                                        "name":  "JP_Firearm_Supp_DMR_998_P.pak",
                                        "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/JP_Firearm_Supp_DMR_998_P.pak",
-                                       "sha256":  "86672B96A1C9E7BC6E42E257DD3D444481F50CD2434C38F891060AE833C08DFB"
+                                       "sha256":  "86672B96A1C9E7BC6E42E257DD3D444481F50CD2434C38F891060AE833C08DFB",
+                                       "size":  2138894
                                    },
                                    {
                                        "name":  "JP_Firearm_UMPTC_998_P.pak",
                                        "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/JP_Firearm_UMPTC_998_P.pak",
-                                       "sha256":  "7057E9FF2FA3789689D2B8A22F0C68F770ECDC3D7F053A0000F486146C15AD52"
+                                       "sha256":  "7057E9FF2FA3789689D2B8A22F0C68F770ECDC3D7F053A0000F486146C15AD52",
+                                       "size":  4061954
                                    },
                                    {
                                        "name":  "JP_Firearm_Vector_998_P.pak",
                                        "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/JP_Firearm_Vector_998_P.pak",
-                                       "sha256":  "F178DF6A08DD11F3E22F766708F1D8101ECF4AB56FC4787A26AC55D86B922A63"
+                                       "sha256":  "F178DF6A08DD11F3E22F766708F1D8101ECF4AB56FC4787A26AC55D86B922A63",
+                                       "size":  81201950
                                    },
                                    {
                                        "name":  "JP_Heli_Gazelle2_998_P.pak",
                                        "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/JP_Heli_Gazelle2_998_P.pak",
-                                       "sha256":  "6954DBF1809E6AF211FA54DBC15423646CDA1BC8DA1DB86295D5DD7ED75B4AE3"
+                                       "sha256":  "6954DBF1809E6AF211FA54DBC15423646CDA1BC8DA1DB86295D5DD7ED75B4AE3",
+                                       "size":  19465851
                                    },
                                    {
                                        "name":  "JP_Heli_Gazelle_998_P.pak",
                                        "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/JP_Heli_Gazelle_998_P.pak",
-                                       "sha256":  "326F36D95C0A7D8F3665FDE7F53298E00BB77A20EF1511786DC0AC8E7FAB74D8"
+                                       "sha256":  "326F36D95C0A7D8F3665FDE7F53298E00BB77A20EF1511786DC0AC8E7FAB74D8",
+                                       "size":  16831876
                                    },
                                    {
                                        "name":  "JP_Heli_HV3_998_P.pak",
                                        "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/JP_Heli_HV3_998_P.pak",
-                                       "sha256":  "D6434125CAFF75F4413EA7474C7EFFA0119FA068AAAF6803640D996C7028276E"
+                                       "sha256":  "D6434125CAFF75F4413EA7474C7EFFA0119FA068AAAF6803640D996C7028276E",
+                                       "size":  19333516
                                    },
                                    {
                                        "name":  "JP_Heli_MD500_998_P.pak",
                                        "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/JP_Heli_MD500_998_P.pak",
-                                       "sha256":  "BC7FDC8D4CBD3829B362BA0B0A8EDE983DA5027B9BE7C2CBEC59C260D20B87CC"
+                                       "sha256":  "BC7FDC8D4CBD3829B362BA0B0A8EDE983DA5027B9BE7C2CBEC59C260D20B87CC",
+                                       "size":  21340436
                                    },
                                    {
                                        "name":  "JP_Heli_MH6_998_P.pak",
                                        "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/JP_Heli_MH6_998_P.pak",
-                                       "sha256":  "959AA15C41A5EB09064F05DF3FF68D05D98BA6D40F346C71150C939E5C559F1F"
+                                       "sha256":  "959AA15C41A5EB09064F05DF3FF68D05D98BA6D40F346C71150C939E5C559F1F",
+                                       "size":  9731828
                                    },
                                    {
                                        "name":  "JP_Heli_V22_998_P.pak",
                                        "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/JP_Heli_V22_998_P.pak",
-                                       "sha256":  "73A94F546C0C2305E9A2808664539EAEE47668497242222352349794BFCEDD29"
+                                       "sha256":  "73A94F546C0C2305E9A2808664539EAEE47668497242222352349794BFCEDD29",
+                                       "size":  15727849
                                    },
                                    {
                                        "name":  "JP_ItemData_KING OF CHAOS_996_P.pak",
                                        "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/JP_ItemData_KING%20OF%20CHAOS_996_P.pak",
-                                       "sha256":  "F136C0A76AE0DEE9D34B87CEF8EFB13684377E4DF0EA53DC1D2E3C1350C9D612"
+                                       "sha256":  "F136C0A76AE0DEE9D34B87CEF8EFB13684377E4DF0EA53DC1D2E3C1350C9D612",
+                                       "size":  355592
                                    },
                                    {
                                        "name":  "JP_Mercenary_v2_5g1_P.pak",
                                        "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/JP_Mercenary_v2_5g1_P.pak",
-                                       "sha256":  "D523F216EB8E5614F8A0BEC863535E89EC74209C6CF4C91B1E229305B15F42FE"
+                                       "sha256":  "D523F216EB8E5614F8A0BEC863535E89EC74209C6CF4C91B1E229305B15F42FE",
+                                       "size":  52948
                                    },
                                    {
                                        "name":  "JP_Plane_Macchi_998_P.pak",
                                        "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/JP_Plane_Macchi_998_P.pak",
-                                       "sha256":  "16C5AA34A6A8D72B579F93548C5F7AFBE0B542C77738ABF034299FB75C9F88D0"
+                                       "sha256":  "16C5AA34A6A8D72B579F93548C5F7AFBE0B542C77738ABF034299FB75C9F88D0",
+                                       "size":  16824786
                                    },
                                    {
                                        "name":  "JP_Plane_P51_998_P.pak",
                                        "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/JP_Plane_P51_998_P.pak",
-                                       "sha256":  "400A69604C147ED58AE896225146433DD4AF69FD151FB87AB378D023D497AD89"
+                                       "sha256":  "400A69604C147ED58AE896225146433DD4AF69FD151FB87AB378D023D497AD89",
+                                       "size":  16928262
                                    },
                                    {
                                        "name":  "JP_Pose_P.pak",
                                        "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/JP_Pose_P.pak",
-                                       "sha256":  "FF1049C7DCA619670C705FA73A6E232B5407E46D88EAF5F81BF82EC988747604"
+                                       "sha256":  "FF1049C7DCA619670C705FA73A6E232B5407E46D88EAF5F81BF82EC988747604",
+                                       "size":  70006
                                    },
                                    {
                                        "name":  "JP_RagerSkeleton_997_P.pak",
                                        "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/JP_RagerSkeleton_997_P.pak",
-                                       "sha256":  "C1B47003F8305CF4DFF7F9E06D5F8C2EA02E0A531806BC8BFD38F5C854BC5B0D"
+                                       "sha256":  "C1B47003F8305CF4DFF7F9E06D5F8C2EA02E0A531806BC8BFD38F5C854BC5B0D",
+                                       "size":  3791
                                    },
                                    {
                                        "name":  "JP_Registro_KING OF CHAOS_999_P.pak",
                                        "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/JP_Registro_KING%20OF%20CHAOS_999_P.pak",
-                                       "sha256":  "884B711FC13FEB451B7E089DE7D5D6B14152488FB123F497ED3C69485C791E54"
+                                       "sha256":  "884B711FC13FEB451B7E089DE7D5D6B14152488FB123F497ED3C69485C791E54",
+                                       "size":  7947316
                                    },
                                    {
                                        "name":  "KnifeHolsterCraft.pak",
                                        "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/KnifeHolsterCraft.pak",
-                                       "sha256":  "BFF08FCCD770A6D6EDE9FEC14B459E46CF0615347386D001376638A6B182D685"
+                                       "sha256":  "BFF08FCCD770A6D6EDE9FEC14B459E46CF0615347386D001376638A6B182D685",
+                                       "size":  8813
                                    },
                                    {
                                        "name":  "OynlenCyberPunkKatana.pak",
                                        "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/OynlenCyberPunkKatana.pak",
-                                       "sha256":  "43D4D64B04944EF8A3D002C7944909916A5588595B5DEBDA3C8E6E11117D9CCF"
+                                       "sha256":  "43D4D64B04944EF8A3D002C7944909916A5588595B5DEBDA3C8E6E11117D9CCF",
+                                       "size":  89777992
                                    },
                                    {
                                        "name":  "pakchunk900-perezarijadka_P.pak",
                                        "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/pakchunk900-perezarijadka_P.pak",
-                                       "sha256":  "C668C8D7D4ABC0A93720AFCE7F6A6928074C76D346481893AD7A92BA6C31F162"
+                                       "sha256":  "C668C8D7D4ABC0A93720AFCE7F6A6928074C76D346481893AD7A92BA6C31F162",
+                                       "size":  117328
                                    },
                                    {
                                        "name":  "pakchunk935-mebel-Craftables_P.pak",
                                        "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/pakchunk935-mebel-Craftables_P.pak",
-                                       "sha256":  "E58C85A9D3223C041D93EEE173617D2E54119CEEC02FA1295F6A6BDCEED5184F"
+                                       "sha256":  "E58C85A9D3223C041D93EEE173617D2E54119CEEC02FA1295F6A6BDCEED5184F",
+                                       "size":  2824361
                                    },
                                    {
                                        "name":  "pakchunk9693-ScumStudioMod_P.pak",
                                        "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/pakchunk9693-ScumStudioMod_P.pak",
-                                       "sha256":  "2B10B78C87CB3CD74ABE5E58CC6EA8F610558AA46A61C72CCE780A4FE6F720F9"
+                                       "sha256":  "2B10B78C87CB3CD74ABE5E58CC6EA8F610558AA46A61C72CCE780A4FE6F720F9",
+                                       "size":  95857200
                                    },
                                    {
                                        "name":  "pakchunk999999-ScumStudio-Registry_1000_P.pak",
                                        "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/pakchunk999999-ScumStudio-Registry_1000_P.pak",
-                                       "sha256":  "5E52A30D9CFC3681DF186D7D60693461CEC9B53143D0BF864D7434ADE1CCDCC5"
+                                       "sha256":  "5E52A30D9CFC3681DF186D7D60693461CEC9B53143D0BF864D7434ADE1CCDCC5",
+                                       "size":  54142477
                                    },
                                    {
                                        "name":  "SCUM_MapWidget_v0.7.6_P.pak",
                                        "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/SCUM_MapWidget_v0.7.6_P.pak",
-                                       "sha256":  "8844B5C5AC109E3B965A08ADF11D19DF73AB9BE7A51CE791B2245C814DB63264"
+                                       "sha256":  "8844B5C5AC109E3B965A08ADF11D19DF73AB9BE7A51CE791B2245C814DB63264",
+                                       "size":  20116887
                                    },
                                    {
                                        "name":  "zzzzzz_blackRavenPVE_Panel_Production_R5_26321253_P.pak",
                                        "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/zzzzzz_blackRavenPVE_Panel_Production_R5_26321253_P.pak",
-                                       "sha256":  "D5BAAF0D921A276A31E29E2E6BA95A1C322FA7B1B291E14C910342292794125B"
+                                       "sha256":  "D5BAAF0D921A276A31E29E2E6BA95A1C322FA7B1B291E14C910342292794125B",
+                                       "size":  1122092
                                    },
                                    {
                                        "name":  "zzzzzz_blackRavenPVE_TrashPersistence_R6_26321252_P.pak",
                                        "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/zzzzzz_blackRavenPVE_TrashPersistence_R6_26321252_P.pak",
-                                       "sha256":  "BDF2A179D92D25D4773561766A9658DD7123E145D44D2B5540D6B0E968E78DC1"
+                                       "sha256":  "BDF2A179D92D25D4773561766A9658DD7123E145D44D2B5540D6B0E968E78DC1",
+                                       "size":  9215
                                    },
                                    {
                                        "name":  "zzzzz_blackRavenPVE_PanelHealth_R2_26321246_P.pak",
                                        "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/zzzzz_blackRavenPVE_PanelHealth_R2_26321246_P.pak",
-                                       "sha256":  "9C7958E6E121F7E074071FAE08F377B8B515F5EA53A2AF67CC6D48FB0CE511B4"
+                                       "sha256":  "9C7958E6E121F7E074071FAE08F377B8B515F5EA53A2AF67CC6D48FB0CE511B4",
+                                       "size":  36205
                                    },
                                    {
                                        "name":  "zzzz_blackRavenPVE_CompactPanels_R1_26321218_P.pak",
                                        "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/zzzz_blackRavenPVE_CompactPanels_R1_26321218_P.pak",
-                                       "sha256":  "639BED43F11779917A4474F3BA54F8529B8EC6CE4B0CC9D38E726E3B3AD7C1D5"
+                                       "sha256":  "639BED43F11779917A4474F3BA54F8529B8EC6CE4B0CC9D38E726E3B3AD7C1D5",
+                                       "size":  90776
                                    },
                                    {
                                        "name":  "zzzz_blackRavenPVE_MWCoins_Bank_Production_R4_26321244_P.pak",
                                        "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/zzzz_blackRavenPVE_MWCoins_Bank_Production_R4_26321244_P.pak",
-                                       "sha256":  "E859B15D3334455974D645B10374944BE1FBB16A3442D1CF83362185E5F11D0F"
+                                       "sha256":  "E859B15D3334455974D645B10374944BE1FBB16A3442D1CF83362185E5F11D0F",
+                                       "size":  1158796
                                    },
                                    {
                                        "name":  "zzz_blackRavenPVE_SquadRespawn_R6_26321242_P.pak",
                                        "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/zzz_blackRavenPVE_SquadRespawn_R6_26321242_P.pak",
-                                       "sha256":  "CD69ED304447DB9BF0DD0DCA9D05F86BA44029AE4329EF77B6A0F2462A5E0697"
+                                       "sha256":  "CD69ED304447DB9BF0DD0DCA9D05F86BA44029AE4329EF77B6A0F2462A5E0697",
+                                       "size":  29477
                                    },
                                    {
                                        "name":  "zzz_blackRavenPVE_TrashBin_Production_R5_26321243_P.pak",
                                        "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/zzz_blackRavenPVE_TrashBin_Production_R5_26321243_P.pak",
-                                       "sha256":  "C6AEB6067511F64C2812216C5B1F6427C9935F36E20EF07D5A30B890D83330A7"
+                                       "sha256":  "C6AEB6067511F64C2812216C5B1F6427C9935F36E20EF07D5A30B890D83330A7",
+                                       "size":  1369423
                                    }
                                ]
                  }

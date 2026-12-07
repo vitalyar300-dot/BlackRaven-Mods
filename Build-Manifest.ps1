@@ -41,6 +41,7 @@ foreach ($folder in (Get-ChildItem -LiteralPath $filesRoot -Directory)) {
             name = $file.Name
             url = $fileBaseUrl.TrimEnd('/') + '/' + $relativeUrl
             sha256 = $hash
+            size = $file.Length
         }
     }
 

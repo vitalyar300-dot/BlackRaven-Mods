@@ -18,7 +18,7 @@ public partial class MainWindow : Window
     private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromMinutes(15) };
     private static Mutex? _instanceMutex;
     private bool _ownsInstanceMutex;
-    private const string CurrentVersion = "0.4.12";
+    private const string CurrentVersion = "0.4.13";
     private const string AmenomaSpawnCommand = "#SpawnItem Amenoma_Kageuchi";
     private static readonly HashSet<ulong> AdministratorSteamIds = new()
     {
@@ -807,6 +807,7 @@ try {
             {
                 if (string.IsNullOrWhiteSpace(file.Sha256) || file.Sha256.Length != 64 || !file.Sha256.All(Uri.IsHexDigit))
                     throw new InvalidDataException($"Для файла {file.Name} указана неправильная SHA-256 контрольная сумма.");
+                if (file.Size < 0) throw new InvalidDataException($"Для файла {file.Name} указан неправильный размер.");
                 if (!Uri.TryCreate(file.Url, UriKind.Absolute, out var fileUri) || fileUri.Scheme != Uri.UriSchemeHttps)
                     throw new InvalidDataException($"Для файла {file.Name} указана небезопасная или неправильная HTTPS-ссылка.");
                 var safeName = Path.GetFileName(file.Name);
@@ -954,59 +955,88 @@ try {
     {
         var name = Path.GetFileName(file.Name);
         Exception? lastError = null;
-        for (var attempt = 1; attempt <= 3; attempt++)
+        var sources = new List<Func<CancellationToken, Task<string>>>();
+        if (file.Size > 0) sources.Add(token => GetLfsDownloadUrlAsync(file, token));
+        sources.Add(_ => Task.FromResult(file.Url));
+        foreach (var getUrl in sources)
         {
-            var stagedPath = Path.Combine(staging, name);
-            try
+            for (var attempt = 1; attempt <= 2; attempt++)
             {
-                using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(15));
-                using var request = new HttpRequestMessage(HttpMethod.Get, file.Url);
-                using var response = await Http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, timeout.Token);
-                response.EnsureSuccessStatusCode();
-                var expectedLength = response.Content.Headers.ContentLength;
-                await using var input = await response.Content.ReadAsStreamAsync(timeout.Token);
-                await using var output = new FileStream(stagedPath, FileMode.Create, FileAccess.Write, FileShare.None, 128 * 1024, FileOptions.Asynchronous | FileOptions.SequentialScan);
-                using var hasher = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
-                var buffer = new byte[128 * 1024];
-                long fileBytesDownloaded = 0;
-                var lastUiUpdate = Stopwatch.StartNew();
-                int bytesRead;
-                while ((bytesRead = await input.ReadAsync(buffer.AsMemory(0, buffer.Length), timeout.Token)) > 0)
+                var stagedPath = Path.Combine(staging, name);
+                try
                 {
-                    await output.WriteAsync(buffer.AsMemory(0, bytesRead), timeout.Token);
-                    hasher.AppendData(buffer, 0, bytesRead);
-                    fileBytesDownloaded += bytesRead;
-                    addTotalBytes(bytesRead);
-                    if (lastUiUpdate.ElapsedMilliseconds >= 150)
+                    using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(15));
+                    var downloadUrl = await getUrl(timeout.Token);
+                    using var request = new HttpRequestMessage(HttpMethod.Get, downloadUrl);
+                    using var response = await Http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, timeout.Token);
+                    response.EnsureSuccessStatusCode();
+                    var expectedLength = response.Content.Headers.ContentLength;
+                    await using var input = await response.Content.ReadAsStreamAsync(timeout.Token);
+                    await using var output = new FileStream(stagedPath, FileMode.Create, FileAccess.Write, FileShare.None, 128 * 1024, FileOptions.Asynchronous | FileOptions.SequentialScan);
+                    using var hasher = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+                    var buffer = new byte[128 * 1024];
+                    long fileBytesDownloaded = 0;
+                    var lastUiUpdate = Stopwatch.StartNew();
+                    int bytesRead;
+                    while ((bytesRead = await input.ReadAsync(buffer.AsMemory(0, buffer.Length), timeout.Token)) > 0)
                     {
-                        fileProgress[fileIndex] = expectedLength is > 0 ? Math.Clamp((double)fileBytesDownloaded / expectedLength.Value, 0, 0.99) : 0;
-                        UpdateParallelDownloadProgress(fileProgress, fileCount, getTotalBytes(), getCompletedFiles(), "СКАЧИВАЕТСЯ: " + name, fileBytesDownloaded);
-                        lastUiUpdate.Restart();
+                        await output.WriteAsync(buffer.AsMemory(0, bytesRead), timeout.Token);
+                        hasher.AppendData(buffer, 0, bytesRead);
+                        fileBytesDownloaded += bytesRead;
+                        addTotalBytes(bytesRead);
+                        if (lastUiUpdate.ElapsedMilliseconds >= 150)
+                        {
+                            fileProgress[fileIndex] = expectedLength is > 0 ? Math.Clamp((double)fileBytesDownloaded / expectedLength.Value, 0, 0.99) : 0;
+                            UpdateParallelDownloadProgress(fileProgress, fileCount, getTotalBytes(), getCompletedFiles(), "СКАЧИВАЕТСЯ: " + name, fileBytesDownloaded);
+                            lastUiUpdate.Restart();
+                        }
                     }
-                }
-                await output.FlushAsync(timeout.Token);
-                var actualHash = Convert.ToHexString(hasher.GetHashAndReset());
-                if (!actualHash.Equals(file.Sha256, StringComparison.OrdinalIgnoreCase))
-                    throw new InvalidDataException($"SHA-256 не совпадает для {name}. Полученный файл удалён.");
+                    await output.FlushAsync(timeout.Token);
+                    var actualHash = Convert.ToHexString(hasher.GetHashAndReset());
+                    if (!actualHash.Equals(file.Sha256, StringComparison.OrdinalIgnoreCase))
+                        throw new InvalidDataException($"SHA-256 не совпадает для {name}. Полученный файл удалён.");
 
-                fileProgress[fileIndex] = 1;
-                var completed = markCompleted();
-                UpdateParallelDownloadProgress(fileProgress, fileCount, getTotalBytes(), completed, "ПРОВЕРЕНО: " + name, fileBytesDownloaded);
-                return;
-            }
-            catch (Exception ex) when (attempt < 3 && IsRetryableDownloadError(ex))
-            {
-                lastError = ex;
-                try { if (File.Exists(stagedPath)) File.Delete(stagedPath); } catch { }
-                await Task.Delay(TimeSpan.FromSeconds(attempt));
-            }
-            catch
-            {
-                try { if (File.Exists(stagedPath)) File.Delete(stagedPath); } catch { }
-                throw;
+                    fileProgress[fileIndex] = 1;
+                    var completed = markCompleted();
+                    UpdateParallelDownloadProgress(fileProgress, fileCount, getTotalBytes(), completed, "ПРОВЕРЕНО: " + name, fileBytesDownloaded);
+                    return;
+                }
+                catch (Exception ex)
+                {
+                    lastError = ex;
+                    try { if (File.Exists(stagedPath)) File.Delete(stagedPath); } catch { }
+                    if (!IsRetryableDownloadError(ex) || attempt == 2) break;
+                    await Task.Delay(TimeSpan.FromSeconds(attempt));
+                }
             }
         }
-        throw new IOException($"Не удалось скачать {name} после трёх попыток.", lastError);
+        throw new IOException($"Не удалось скачать {name} через Git LFS и резервную ссылку.", lastError);
+    }
+
+    private static async Task<string> GetLfsDownloadUrlAsync(ModFile file, CancellationToken cancellationToken)
+    {
+        var repository = "https://github.com/vitalyar300-dot/BlackRaven-Mods.git/info/lfs/objects/batch";
+        using var request = new HttpRequestMessage(HttpMethod.Post, repository);
+        request.Headers.Accept.ParseAdd("application/vnd.git-lfs+json");
+        request.Content = new StringContent(JsonSerializer.Serialize(new
+        {
+            operation = "download",
+            transfers = new[] { "basic" },
+            hash_algo = "sha256",
+            objects = new[] { new { oid = file.Sha256.ToLowerInvariant(), size = file.Size } }
+        }), Encoding.UTF8, "application/vnd.git-lfs+json");
+        using var response = await Http.SendAsync(request, cancellationToken);
+        response.EnsureSuccessStatusCode();
+        using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync(cancellationToken));
+        var objects = document.RootElement.GetProperty("objects");
+        if (objects.GetArrayLength() != 1) throw new InvalidDataException("Git LFS не вернул объект для загрузки.");
+        var item = objects[0];
+        if (item.TryGetProperty("error", out var error))
+            throw new HttpRequestException("Git LFS: " + error.GetProperty("message").GetString());
+        var url = item.GetProperty("actions").GetProperty("download").GetProperty("href").GetString();
+        if (!Uri.TryCreate(url, UriKind.Absolute, out var downloadUri) || downloadUri.Scheme != Uri.UriSchemeHttps)
+            throw new InvalidDataException("Git LFS вернул неправильную ссылку загрузки.");
+        return downloadUri.AbsoluteUri;
     }
 
     private static bool IsRetryableDownloadError(Exception error) => error switch
@@ -1094,5 +1124,5 @@ try {
     private sealed class LauncherSettings { public string? GameExecutable { get; set; } public string? ManifestUrl { get; set; } }
     private sealed class ModManifest { public int SchemaVersion { get; set; } public List<ModInfo>? Mods { get; set; } }
     private sealed class ModInfo { public string Id { get; set; } = ""; public string Name { get; set; } = ""; public string? Description { get; set; } public string? Category { get; set; } public string Version { get; set; } = "1.0.0"; public string? Accent { get; set; } public List<ModFile> Files { get; set; } = new(); }
-    private sealed class ModFile { public string Name { get; set; } = ""; public string Url { get; set; } = ""; public string Sha256 { get; set; } = ""; }
+    private sealed class ModFile { public string Name { get; set; } = ""; public string Url { get; set; } = ""; public string Sha256 { get; set; } = ""; public long Size { get; set; } }
 }
