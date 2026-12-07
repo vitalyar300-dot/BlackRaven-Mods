@@ -58,24 +58,6 @@
                                        "size":  53548142
                                    },
                                    {
-                                       "name":  "blackRavenPVE_CLIENT_Raptor_T26_26321126_P.pak",
-                                       "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/blackRavenPVE_CLIENT_Raptor_T26_26321126_P.pak",
-                                       "sha256":  "7F3F65AE3DEF925926746678D507D0BA966764B0124105A5E7C5861D3E36905D",
-                                       "size":  254670914
-                                   },
-                                   {
-                                       "name":  "blackRavenPVE_CLIENT_Skyline_T26_26321126_P.pak",
-                                       "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/blackRavenPVE_CLIENT_Skyline_T26_26321126_P.pak",
-                                       "sha256":  "8B43A5A7E36C8577E65898E42FDD9F3DCE36856EAEE8E68CBD21D11C3CB76F24",
-                                       "size":  56374472
-                                   },
-                                   {
-                                       "name":  "blackRavenPVE_CLIENT_Tank_T26_26321126_P.pak",
-                                       "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/blackRavenPVE_CLIENT_Tank_T26_26321126_P.pak",
-                                       "sha256":  "F5C193FB71DAB154413AE524BADB66701986A607E1F6633A753864DF9A91BF42",
-                                       "size":  61758475
-                                   },
-                                   {
                                        "name":  "blackRavenPVE_CLIENT_Watercraft_T26_26321126_P.pak",
                                        "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/blackRavenPVE_CLIENT_Watercraft_T26_26321126_P.pak",
                                        "sha256":  "DB7A80C78CE0A22FA4A65B6413147C6A316D296EF89E876964FD362A75B15E41",
