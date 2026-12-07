@@ -1,8 +1,8 @@
-﻿{
-  "id": "blackraven-pve-client",
-  "name": "BLACK RAVEN PVE Client",
-  "description": "Основной клиентский контент BLACK RAVEN PVE для SCUM.",
-  "category": "COMMUNITY",
-  "version": "2026.12.06",
-  "accent": "#A33B3B"
+{
+    "id":  "blackraven-pve-client",
+    "name":  "BLACK RAVEN PVE — Полная сборка клиента",
+    "description":  "Полный набор из 99 клиентских PAK-файлов, скопированный из актуальной папки SCUM Content/Paks/~mods.",
+    "category":  "COMMUNITY",
+    "version":  "2026.12.07",
+    "accent":  "#A33B3B"
 }
