@@ -4,9 +4,9 @@
                  {
                      "id":  "blackraven-pve-client",
                      "name":  "BLACK RAVEN PVE — Полная сборка клиента",
-                     "description":  "Полный набор из 100 клиентских PAK-файлов SCUM. Обновлено 07.12.2026 после 22:00; GlassWall Twig удалён.",
+                     "description":  "Актуальный набор клиентских PAK-файлов SCUM из локальной папки ~mods. Сборка от 07.12.2026 23:30.",
                      "category":  "COMMUNITY",
-                     "version":  "2026.12.07-2300",
+                     "version":  "2026.12.07-2330",
                      "accent":  "#A33B3B",
                      "files":  [
                                    {
@@ -435,34 +435,9 @@
                                        "sha256":  "E58C85A9D3223C041D93EEE173617D2E54119CEEC02FA1295F6A6BDCEED5184F"
                                    },
                                    {
-                                       "name":  "pakchunk9660-ScumStudioMod_P.pak",
-                                       "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/pakchunk9660-ScumStudioMod_P.pak",
-                                       "sha256":  "CF7C972FF3881C20172D3AABE90A2D7816556A4DFEAF3CC895D7ED5F338AF3A2"
-                                   },
-                                   {
-                                       "name":  "pakchunk9693-ScumStudioMod-Weapons_P.pak",
-                                       "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/pakchunk9693-ScumStudioMod-Weapons_P.pak",
-                                       "sha256":  "CF7C972FF3881C20172D3AABE90A2D7816556A4DFEAF3CC895D7ED5F338AF3A2"
-                                   },
-                                   {
                                        "name":  "pakchunk9693-ScumStudioMod_P.pak",
                                        "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/pakchunk9693-ScumStudioMod_P.pak",
                                        "sha256":  "2B10B78C87CB3CD74ABE5E58CC6EA8F610558AA46A61C72CCE780A4FE6F720F9"
-                                   },
-                                   {
-                                       "name":  "pakchunk9724-ScumStudioMod-Map_P.pak",
-                                       "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/pakchunk9724-ScumStudioMod-Map_P.pak",
-                                       "sha256":  "82139098B59F4EEB16A25375D263C58AB741AEC586D02C3C6C20FA2F6449732E"
-                                   },
-                                   {
-                                       "name":  "pakchunk9729-ScumStudioMod-Craftables_P.pak",
-                                       "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/pakchunk9729-ScumStudioMod-Craftables_P.pak",
-                                       "sha256":  "FB2EC95EF1157B3E9017D227A94054C52A1FD957D13AA041E84D02922F522596"
-                                   },
-                                   {
-                                       "name":  "pakchunk9761-ScumStudioMod-Vehicles_P.pak",
-                                       "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/pakchunk9761-ScumStudioMod-Vehicles_P.pak",
-                                       "sha256":  "BCA667FD45C6C72FB667E7F0876B5213916D69253C4620DA601881AA60125D3B"
                                    },
                                    {
                                        "name":  "pakchunk999999-ScumStudio-Registry_1000_P.pak",
