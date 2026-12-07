@@ -18,7 +18,7 @@ public partial class MainWindow : Window
     private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromMinutes(15) };
     private static Mutex? _instanceMutex;
     private bool _ownsInstanceMutex;
-    private const string CurrentVersion = "0.4.11";
+    private const string CurrentVersion = "0.4.12";
     private const string AmenomaSpawnCommand = "#SpawnItem Amenoma_Kageuchi";
     private static readonly HashSet<ulong> AdministratorSteamIds = new()
     {
@@ -818,6 +818,8 @@ try {
             staging = Path.Combine(_dataDirectory, "staging", Guid.NewGuid().ToString("N")); Directory.CreateDirectory(staging);
             long totalBytesDownloaded = 0;
             var completedFiles = 0;
+            var fileProgress = new double[allFiles.Count];
+            var filesToDownload = new List<(ModFile File, int Index)>();
             for (var fileIndex = 0; fileIndex < allFiles.Count; fileIndex++)
             {
                 var file = allFiles[fileIndex];
@@ -828,42 +830,27 @@ try {
                 if (File.Exists(existing) && Convert.ToHexString(await HashFileAsync(existing)).Equals(file.Sha256, StringComparison.OrdinalIgnoreCase))
                 {
                     completedFiles++;
-                    UpdateDownloadProgress(name, fileIndex, 1, allFiles.Count, totalBytesDownloaded, 0, "УЖЕ УСТАНОВЛЕН");
+                    fileProgress[fileIndex] = 1;
                     continue;
                 }
+                filesToDownload.Add((file, fileIndex));
+            }
 
-                using var request = new HttpRequestMessage(HttpMethod.Get, uri);
-                using var response = await Http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead);
-                response.EnsureSuccessStatusCode();
-                var expectedLength = response.Content.Headers.ContentLength;
-                await using var input = await response.Content.ReadAsStreamAsync();
-                await using var output = new FileStream(Path.Combine(staging, name), FileMode.Create, FileAccess.Write, FileShare.None, 128 * 1024, FileOptions.Asynchronous | FileOptions.SequentialScan);
-                using var hasher = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
-                var buffer = new byte[128 * 1024];
-                long fileBytesDownloaded = 0;
-                var lastUiUpdate = Stopwatch.StartNew();
-                int bytesRead;
-                while ((bytesRead = await input.ReadAsync(buffer)) > 0)
+            UpdateParallelDownloadProgress(fileProgress, allFiles.Count, totalBytesDownloaded, completedFiles, "ПОДГОТОВКА ЗАГРУЗКИ");
+            using (var downloadSlots = new SemaphoreSlim(3, 3))
+            {
+                var downloadTasks = filesToDownload.Select(async item =>
                 {
-                    await output.WriteAsync(buffer.AsMemory(0, bytesRead));
-                    hasher.AppendData(buffer, 0, bytesRead);
-                    fileBytesDownloaded += bytesRead;
-                    totalBytesDownloaded += bytesRead;
-                    if (lastUiUpdate.ElapsedMilliseconds >= 100)
+                    await downloadSlots.WaitAsync();
+                    try
                     {
-                        var fileFraction = expectedLength is > 0 ? Math.Clamp((double)fileBytesDownloaded / expectedLength.Value, 0, 1) : 0;
-                        UpdateDownloadProgress(name, fileIndex, fileFraction, allFiles.Count, totalBytesDownloaded, fileBytesDownloaded, "СКАЧИВАЕТСЯ");
-                        lastUiUpdate.Restart();
+                        await DownloadModFileAsync(item.File, item.Index, allFiles.Count, staging, fileProgress,
+                            () => Interlocked.Read(ref totalBytesDownloaded), bytes => Interlocked.Add(ref totalBytesDownloaded, bytes),
+                            () => Interlocked.Increment(ref completedFiles), () => Volatile.Read(ref completedFiles));
                     }
-                }
-                var actualHash = Convert.ToHexString(hasher.GetHashAndReset());
-                if (!actualHash.Equals(file.Sha256, StringComparison.OrdinalIgnoreCase))
-                {
-                    File.Delete(Path.Combine(staging, name));
-                    throw new InvalidDataException($"SHA-256 не совпадает для {name}. Файл не установлен.");
-                }
-                completedFiles++;
-                UpdateDownloadProgress(name, fileIndex, 1, allFiles.Count, totalBytesDownloaded, fileBytesDownloaded, "ПРОВЕРЕНО");
+                    finally { downloadSlots.Release(); }
+                });
+                await Task.WhenAll(downloadTasks);
             }
             foreach (var file in allFiles)
             {
@@ -960,6 +947,88 @@ try {
     {
         await using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read, 128 * 1024, FileOptions.Asynchronous | FileOptions.SequentialScan);
         return await SHA256.HashDataAsync(stream);
+    }
+
+    private async Task DownloadModFileAsync(ModFile file, int fileIndex, int fileCount, string staging,
+        double[] fileProgress, Func<long> getTotalBytes, Action<long> addTotalBytes, Func<int> markCompleted, Func<int> getCompletedFiles)
+    {
+        var name = Path.GetFileName(file.Name);
+        Exception? lastError = null;
+        for (var attempt = 1; attempt <= 3; attempt++)
+        {
+            var stagedPath = Path.Combine(staging, name);
+            try
+            {
+                using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(15));
+                using var request = new HttpRequestMessage(HttpMethod.Get, file.Url);
+                using var response = await Http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, timeout.Token);
+                response.EnsureSuccessStatusCode();
+                var expectedLength = response.Content.Headers.ContentLength;
+                await using var input = await response.Content.ReadAsStreamAsync(timeout.Token);
+                await using var output = new FileStream(stagedPath, FileMode.Create, FileAccess.Write, FileShare.None, 128 * 1024, FileOptions.Asynchronous | FileOptions.SequentialScan);
+                using var hasher = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+                var buffer = new byte[128 * 1024];
+                long fileBytesDownloaded = 0;
+                var lastUiUpdate = Stopwatch.StartNew();
+                int bytesRead;
+                while ((bytesRead = await input.ReadAsync(buffer.AsMemory(0, buffer.Length), timeout.Token)) > 0)
+                {
+                    await output.WriteAsync(buffer.AsMemory(0, bytesRead), timeout.Token);
+                    hasher.AppendData(buffer, 0, bytesRead);
+                    fileBytesDownloaded += bytesRead;
+                    addTotalBytes(bytesRead);
+                    if (lastUiUpdate.ElapsedMilliseconds >= 150)
+                    {
+                        fileProgress[fileIndex] = expectedLength is > 0 ? Math.Clamp((double)fileBytesDownloaded / expectedLength.Value, 0, 0.99) : 0;
+                        UpdateParallelDownloadProgress(fileProgress, fileCount, getTotalBytes(), getCompletedFiles(), "СКАЧИВАЕТСЯ: " + name, fileBytesDownloaded);
+                        lastUiUpdate.Restart();
+                    }
+                }
+                await output.FlushAsync(timeout.Token);
+                var actualHash = Convert.ToHexString(hasher.GetHashAndReset());
+                if (!actualHash.Equals(file.Sha256, StringComparison.OrdinalIgnoreCase))
+                    throw new InvalidDataException($"SHA-256 не совпадает для {name}. Полученный файл удалён.");
+
+                fileProgress[fileIndex] = 1;
+                var completed = markCompleted();
+                UpdateParallelDownloadProgress(fileProgress, fileCount, getTotalBytes(), completed, "ПРОВЕРЕНО: " + name, fileBytesDownloaded);
+                return;
+            }
+            catch (Exception ex) when (attempt < 3 && IsRetryableDownloadError(ex))
+            {
+                lastError = ex;
+                try { if (File.Exists(stagedPath)) File.Delete(stagedPath); } catch { }
+                await Task.Delay(TimeSpan.FromSeconds(attempt));
+            }
+            catch
+            {
+                try { if (File.Exists(stagedPath)) File.Delete(stagedPath); } catch { }
+                throw;
+            }
+        }
+        throw new IOException($"Не удалось скачать {name} после трёх попыток.", lastError);
+    }
+
+    private static bool IsRetryableDownloadError(Exception error) => error switch
+    {
+        HttpRequestException httpError => httpError.StatusCode is null ||
+            httpError.StatusCode == System.Net.HttpStatusCode.RequestTimeout ||
+            httpError.StatusCode == System.Net.HttpStatusCode.TooManyRequests ||
+            (int)httpError.StatusCode >= 500,
+        IOException => true,
+        InvalidDataException => true,
+        TaskCanceledException => true,
+        _ => false
+    };
+
+    private void UpdateParallelDownloadProgress(double[] fileProgress, int fileCount, long totalBytes, int completedFiles, string state, long currentFileBytes = 0)
+    {
+        var fraction = fileProgress.Length == 0 ? 0 : fileProgress.Average();
+        var overall = Math.Clamp(fraction * 100, 0, 100);
+        DownloadProgressBar.Value = overall;
+        DownloadPercentText.Text = $"{overall:0}%";
+        DownloadStatusText.Text = state;
+        DownloadDetailText.Text = $"Проверено файлов: {completedFiles} из {fileCount}  ·  Текущий файл: {FormatBytes(currentFileBytes)}  ·  Всего скачано: {FormatBytes(totalBytes)}  ·  Одновременно: до 3";
     }
 
     private void UpdateDownloadProgress(string fileName, int fileIndex, double fileFraction, int fileCount, long totalBytes, long currentFileBytes, string state)
