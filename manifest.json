@@ -4,9 +4,9 @@
                  {
                      "id":  "blackraven-pve-client",
                      "name":  "BLACK RAVEN PVE — Полная сборка клиента",
-                     "description":  "Полный набор из 99 клиентских PAK-файлов, скопированный из актуальной папки SCUM Content/Paks/~mods.",
+                     "description":  "Полный набор из 101 клиентского PAK-файла SCUM. Обновлено 07.12.2026 после 22:00.",
                      "category":  "COMMUNITY",
-                     "version":  "2026.12.07",
+                     "version":  "2026.12.07-2300",
                      "accent":  "#A33B3B",
                      "files":  [
                                    {
@@ -440,9 +440,19 @@
                                        "sha256":  "E58C85A9D3223C041D93EEE173617D2E54119CEEC02FA1295F6A6BDCEED5184F"
                                    },
                                    {
+                                       "name":  "pakchunk9660-ScumStudioMod_P.pak",
+                                       "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/pakchunk9660-ScumStudioMod_P.pak",
+                                       "sha256":  "CF7C972FF3881C20172D3AABE90A2D7816556A4DFEAF3CC895D7ED5F338AF3A2"
+                                   },
+                                   {
                                        "name":  "pakchunk9693-ScumStudioMod-Weapons_P.pak",
                                        "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/pakchunk9693-ScumStudioMod-Weapons_P.pak",
                                        "sha256":  "CF7C972FF3881C20172D3AABE90A2D7816556A4DFEAF3CC895D7ED5F338AF3A2"
+                                   },
+                                   {
+                                       "name":  "pakchunk9693-ScumStudioMod_P.pak",
+                                       "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/pakchunk9693-ScumStudioMod_P.pak",
+                                       "sha256":  "2B10B78C87CB3CD74ABE5E58CC6EA8F610558AA46A61C72CCE780A4FE6F720F9"
                                    },
                                    {
                                        "name":  "pakchunk9724-ScumStudioMod-Map_P.pak",
@@ -462,7 +472,7 @@
                                    {
                                        "name":  "pakchunk999999-ScumStudio-Registry_1000_P.pak",
                                        "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/pakchunk999999-ScumStudio-Registry_1000_P.pak",
-                                       "sha256":  "AB2EE1A1B6A18700BD135671AD9419F99FE4748762AA986979C06A756990651C"
+                                       "sha256":  "5E52A30D9CFC3681DF186D7D60693461CEC9B53143D0BF864D7434ADE1CCDCC5"
                                    },
                                    {
                                        "name":  "SCUM_MapWidget_v0.7.6_P.pak",
