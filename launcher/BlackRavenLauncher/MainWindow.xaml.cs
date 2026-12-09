@@ -18,7 +18,7 @@ public partial class MainWindow : Window
     private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromMinutes(15) };
     private static Mutex? _instanceMutex;
     private bool _ownsInstanceMutex;
-    private const string CurrentVersion = "0.4.14";
+    private const string CurrentVersion = "0.4.15";
     private const string AmenomaSpawnCommand = "#SpawnItem Amenoma_Kageuchi";
     private static readonly HashSet<ulong> AdministratorSteamIds = new()
     {
@@ -426,7 +426,7 @@ public partial class MainWindow : Window
         else if (page == "Catalog") { if (_mods.Count == 0) ShowInfo("Каталог пока пуст", "Укажи HTTPS-ссылку на manifest.json в настройках, затем нажми «Обновить каталог»."); else RenderCards(); }
         else if (page == "Installed") ShowInstalled();
         else if (page == "Profiles") ShowInfo("Профили сборок", "Управление наборами модов добавим следующим этапом.");
-        else if (page == "Downloads") ShowInfo("Загрузки", "Лаунчер скачивает весь обязательный набор модов сервера. Установленные PAK/SIG сохраняются в ~mods и не удаляются при выходе из игры или лаунчера.");
+        else if (page == "Downloads") ShowInfo("Загрузки", "Лаунчер поддерживает папку ~mods в точном соответствии с GitHub: скачивает недостающие и новые файлы, обновляет изменённые и удаляет устаревшие.");
         else if (page == "News") ShowInfo("Новости Black Raven", "Лента сообщества подключается отдельно от каталога модов.");
     }
 
@@ -580,7 +580,7 @@ public partial class MainWindow : Window
         panel.Children.Add(new TextBlock { Text = "Создай удобный ярлык с такой же иконкой, как у лаунчера.", Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#C8BFD0")), FontSize = 12, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 9) });
         var shortcut = new Button { Content = "СОЗДАТЬ ЯРЛЫК BLACK RAVEN", HorizontalAlignment = HorizontalAlignment.Left, Padding = new Thickness(18, 13, 18, 13), FontSize = 13, Margin = new Thickness(0, 0, 0, 5) }; shortcut.Click += CreateDesktopShortcut_Click; panel.Children.Add(shortcut);
         panel.Children.Add(new TextBlock { Text = "ДОПОЛНИТЕЛЬНЫЕ ДЕЙСТВИЯ", FontSize = 13, FontWeight = FontWeights.Bold, Margin = new Thickness(0, 25, 0, 8) });
-        panel.Children.Add(new TextBlock { Text = "Удалить установленные моды можно отдельной кнопкой на главном экране. Перед удалением лаунчер покажет список файлов; они сохраняются в резервной папке.", Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#D7A6E5")), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 10), FontSize = 12 });
+        panel.Children.Add(new TextBlock { Text = "Очистка полностью удаляет PAK/SIG/UCAS/UTOC из папки ~mods без создания резервных копий.", Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#D7A6E5")), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 10), FontSize = 12 });
         var clean = new Button { Content = "УДАЛИТЬ МОДЫ SCUM", HorizontalAlignment = HorizontalAlignment.Left, Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#39202A")), BorderBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#8A405B")), Padding = new Thickness(18, 13, 18, 13), FontSize = 12 }; clean.Click += CleanScum_Click; panel.Children.Add(clean);
         panel.Children.Add(new TextBlock { Text = "Папка модов игры: " + (GetModsDirectory() ?? "сначала выбери игру"), Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#8E879A")), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 22, 0, 0), FontSize = 11 });
     }
@@ -644,42 +644,22 @@ public partial class MainWindow : Window
             return;
         }
         var answer = MessageBox.Show(
-            $"Найдено файлов модов: {files.Length} (PAK/SIG/UCAS/UTOC), включая вложенные папки ~mods. Они будут перемещены в резервную папку, чтобы ты мог восстановить их позже. Штатные файлы SCUM останутся без изменений. Продолжить?",
+            $"Найдено файлов модов: {files.Length} (PAK/SIG/UCAS/UTOC), включая вложенные папки ~mods. Все они будут удалены без сохранения копий. Штатные файлы SCUM останутся без изменений. Продолжить?",
             "Очистка модов SCUM", MessageBoxButton.YesNo, MessageBoxImage.Warning);
         if (answer != MessageBoxResult.Yes) return;
 
         _busy = true;
-        var moved = new List<(string Original, string Backup)>();
         try
         {
-            var quarantine = Path.Combine(_dataDirectory, "Quarantine", DateTime.Now.ToString("yyyyMMdd-HHmmss-fff"));
-            Directory.CreateDirectory(quarantine);
             foreach (var file in files)
-            {
-                var relative = Path.GetRelativePath(target, file);
-                var destination = Path.Combine(quarantine, relative);
-                Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
-                File.Move(file, destination);
-                moved.Add((file, destination));
-            }
+                File.Delete(file);
             RemoveEmptyDirectories(target);
             RenderCards();
-            MessageBox.Show($"Готово. Убрано файлов: {files.Length}.\nРезервная копия: {quarantine}\n\nТеперь можно запускать SCUM и подключаться к серверам без модов.", "SCUM очищена", MessageBoxButton.OK, MessageBoxImage.Information);
+            MessageBox.Show($"Готово. Удалено файлов: {files.Length}. Резервные копии не создавались.\n\nТеперь можно запускать SCUM и подключаться к серверам без модов.", "SCUM очищена", MessageBoxButton.OK, MessageBoxImage.Information);
         }
         catch (Exception ex)
         {
-            var restoreErrors = new List<string>();
-            foreach (var item in moved.AsEnumerable().Reverse())
-            {
-                try
-                {
-                    Directory.CreateDirectory(Path.GetDirectoryName(item.Original)!);
-                    if (File.Exists(item.Backup)) File.Move(item.Backup, item.Original, true);
-                }
-                catch (Exception restoreError) { restoreErrors.Add(restoreError.Message); }
-            }
-            var detail = restoreErrors.Count == 0 ? "Исходные файлы восстановлены." : "Некоторые файлы не удалось вернуть автоматически: " + string.Join("; ", restoreErrors);
-            MessageBox.Show("Очистка прервана:\n" + ex.Message + "\n" + detail, "BLACK RAVEN", MessageBoxButton.OK, MessageBoxImage.Error);
+            MessageBox.Show("Удаление прервано. Часть файлов могла быть уже удалена:\n" + ex.Message, "BLACK RAVEN", MessageBoxButton.OK, MessageBoxImage.Error);
         }
         finally { _busy = false; }
     }
@@ -730,8 +710,6 @@ public partial class MainWindow : Window
         if (target is null) { if (showResult) MessageBox.Show("Сначала укажи расположение SCUM.exe в настройках.", "SCUM не найдена"); return false; }
         _busy = true;
         string? staging = null;
-        var quarantinedFiles = new List<(string Original, string Backup)>();
-        var installedFiles = new List<(string Path, string? Backup)>();
         DownloadProgressPanel.Visibility = Visibility.Visible;
         DownloadProgressBar.Value = 0;
         DownloadPercentText.Text = "0%";
@@ -743,13 +721,11 @@ public partial class MainWindow : Window
             if (manifest?.SchemaVersion != 1 || manifest.Mods is null)
                 throw new InvalidDataException("Формат manifest.json не поддерживается. Ожидается schemaVersion = 1.");
             var requiredMods = manifest.Mods;
-            if (requiredMods.Count == 0) throw new InvalidDataException("Общий каталог пуст. Пока в manifest.json нет опубликованных обязательных модов.");
             if (requiredMods.Any(m => m is null || string.IsNullOrWhiteSpace(m.Id) || string.IsNullOrWhiteSpace(m.Name) || m.Files is null || m.Files.Count == 0 || m.Files.Any(f => f is null)))
                 throw new InvalidDataException("В каталоге есть мод без ID, названия или файлов.");
             if (requiredMods.GroupBy(m => m.Id, StringComparer.OrdinalIgnoreCase).Any(g => g.Count() > 1))
                 throw new InvalidDataException("В каталоге обнаружены повторяющиеся ID модов.");
             var allFiles = requiredMods.SelectMany(m => m.Files).GroupBy(f => f.Name, StringComparer.OrdinalIgnoreCase).Select(g => g.First()).ToList();
-            if (allFiles.Count == 0) throw new InvalidDataException("В обязательном каталоге нет файлов PAK/SIG.");
             var duplicateNames = requiredMods.SelectMany(m => m.Files).GroupBy(f => f.Name, StringComparer.OrdinalIgnoreCase).Where(g => g.Select(f => f.Sha256).Distinct(StringComparer.OrdinalIgnoreCase).Count() > 1).Select(g => g.Key).ToArray();
             if (duplicateNames.Length > 0) throw new InvalidDataException("В манифесте разные моды используют одинаковые имена файлов с разным содержимым: " + string.Join(", ", duplicateNames));
             foreach (var file in allFiles)
@@ -811,35 +787,22 @@ public partial class MainWindow : Window
                 {
                     var existingHash = Convert.ToHexString(await HashFileAsync(final));
                     if (existingHash.Equals(file.Sha256, StringComparison.OrdinalIgnoreCase)) { File.Delete(temp); continue; }
-                    var previous = final + ".brbak";
-                    File.Replace(temp, final, previous, true);
-                    installedFiles.Add((final, previous));
-                    var previousQuarantine = Path.Combine(_dataDirectory, "Quarantine", DateTime.Now.ToString("yyyyMMdd-HHmmss-fff"), name);
-                    Directory.CreateDirectory(Path.GetDirectoryName(previousQuarantine)!);
-                    File.Move(previous, previousQuarantine, true);
-                    installedFiles[^1] = (final, previousQuarantine);
+                    File.Move(temp, final, true);
                 }
                 else
                 {
                     File.Move(temp, final);
-                    installedFiles.Add((final, null));
                 }
             }
             // Only manage payloads inside the dedicated ~mods directory. Never touch stock Paks.
             if (!IsSafeModsDirectory(target)) throw new InvalidDataException("Путь папки ~mods не прошёл проверку безопасности.");
             var expectedNames = allFiles.Select(f => f.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
-            var quarantine = Path.Combine(_dataDirectory, "Quarantine", DateTime.Now.ToString("yyyyMMdd-HHmmss-fff"));
-            var movedToQuarantine = 0;
+            var deletedOldFiles = 0;
             foreach (var installedFile in GetModPayloadFiles(target))
             {
                 if (!IsModPayload(installedFile) || expectedNames.Contains(Path.GetFileName(installedFile))) continue;
-                Directory.CreateDirectory(quarantine);
-                var destination = Path.Combine(quarantine, Path.GetRelativePath(target, installedFile));
-                Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
-                if (File.Exists(destination)) destination = Path.Combine(quarantine, Guid.NewGuid().ToString("N") + "_" + Path.GetFileName(installedFile));
-                File.Move(installedFile, destination);
-                quarantinedFiles.Add((installedFile, destination));
-                movedToQuarantine++;
+                File.Delete(installedFile);
+                deletedOldFiles++;
             }
             RemoveEmptyDirectories(target);
             Directory.Delete(staging, true); staging = null;
@@ -847,38 +810,13 @@ public partial class MainWindow : Window
             DownloadStatusText.Text = "ЗАГРУЗКА ЗАВЕРШЕНА";
             DownloadPercentText.Text = "100%";
             DownloadProgressBar.Value = 100;
-            DownloadDetailText.Text = $"Проверено файлов: {completedFiles} из {allFiles.Count} · чужих/старых убрано: {movedToQuarantine}";
+            DownloadDetailText.Text = $"Проверено файлов: {completedFiles} из {allFiles.Count} · старых файлов удалено: {deletedOldFiles}";
             return true;
         }
         catch (Exception ex)
         {
             try { File.AppendAllText(Path.Combine(_dataDirectory, "launcher-errors.log"), $"[{DateTimeOffset.Now:O}] Mod synchronization failed: {ex}\r\n\r\n"); } catch { }
-            var restoreErrors = new List<string>();
-            foreach (var item in installedFiles.AsEnumerable().Reverse())
-            {
-                try
-                {
-                    if (item.Backup is not null && File.Exists(item.Backup))
-                    {
-                        if (File.Exists(item.Path)) File.Delete(item.Path);
-                        Directory.CreateDirectory(Path.GetDirectoryName(item.Path)!);
-                        File.Move(item.Backup, item.Path, true);
-                    }
-                    else if (File.Exists(item.Path)) File.Delete(item.Path);
-                }
-                catch (Exception restoreError) { restoreErrors.Add($"{Path.GetFileName(item.Path)}: {restoreError.Message}"); }
-            }
-            foreach (var item in quarantinedFiles.AsEnumerable().Reverse())
-            {
-                try
-                {
-                    Directory.CreateDirectory(Path.GetDirectoryName(item.Original)!);
-                    if (File.Exists(item.Backup) && !File.Exists(item.Original)) File.Move(item.Backup, item.Original);
-                }
-                catch (Exception restoreError) { restoreErrors.Add(restoreError.Message); }
-            }
-            var detail = restoreErrors.Count == 0 ? "Исходные файлы восстановлены." : "Не все файлы удалось вернуть автоматически: " + string.Join("; ", restoreErrors);
-            if (showResult) MessageBox.Show("Не удалось синхронизировать обязательные моды:\n" + ex.Message + "\n" + detail, "BLACK RAVEN", MessageBoxButton.OK, MessageBoxImage.Error);
+            if (showResult) MessageBox.Show("Не удалось синхронизировать обязательные моды:\n" + ex.Message + "\nПроверь папку ~mods: если ошибка произошла во время установки, часть файлов уже могла обновиться или удалиться. Запусти проверку ещё раз после устранения причины.", "BLACK RAVEN", MessageBoxButton.OK, MessageBoxImage.Error);
             return false;
         }
         finally
