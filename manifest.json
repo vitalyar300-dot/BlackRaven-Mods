@@ -4,9 +4,9 @@
                  {
                      "id":  "blackraven-pve-client",
                      "name":  "BLACK RAVEN PVE — Полная сборка клиента",
-                     "description":  "Актуальный набор клиентских PAK-файлов SCUM из локальной папки ~mods. Сборка от 11.12.2026 20:48.",
+                     "description":  "Актуальный набор клиентских PAK-файлов SCUM из локальной папки ~mods. Сборка от 15.12.2026 16:18.",
                      "category":  "COMMUNITY",
-                     "version":  "2026.12.11-2048",
+                     "version":  "2026.12.15-1618",
                      "accent":  "#A33B3B",
                      "files":  [
                                    {
@@ -524,6 +524,12 @@
                                        "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/SCUM_MapWidget_v0.7.6_P.pak",
                                        "sha256":  "8844B5C5AC109E3B965A08ADF11D19DF73AB9BE7A51CE791B2245C814DB63264",
                                        "size":  20116887
+                                   },
+                                   {
+                                       "name":  "XmasOIIA_4_P.pak",
+                                       "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/XmasOIIA_4_P.pak",
+                                       "sha256":  "D6E239A7C997F299235D2E4B8B3B96B135C91D4AEA01A2C27C5AB07D1A799252",
+                                       "size":  30114462
                                    },
                                    {
                                        "name":  "zzzzzz_blackRavenPVE_Panel_Production_R5_26321253_P.pak",
