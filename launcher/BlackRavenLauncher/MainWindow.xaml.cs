@@ -18,13 +18,20 @@ public partial class MainWindow : Window
     private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromMinutes(15) };
     private static Mutex? _instanceMutex;
     private bool _ownsInstanceMutex;
-    private const string CurrentVersion = "0.4.15";
+    private const string CurrentVersion = "0.4.16";
     private const string AmenomaSpawnCommand = "#SpawnItem Amenoma_Kageuchi";
     private static readonly HashSet<ulong> AdministratorSteamIds = new()
     {
         76561199189463427UL,
         76561198822464473UL,
         76561199625617298UL
+    };
+    private static readonly string[] AdminVehicleIds =
+    {
+        "BPC_Glad1", "BPC_JPMacchi", "BPC_JPP51", "BPC_JPPKW", "BPC_JPSUW",
+        "BPC_JPV22Osprey", "BPC_Mona1", "BPC_Taco1", "BPC_Terr1", "BPC_Tran1",
+        "Cama1", "Humv1", "JPGaz2", "JPGazelle", "JPHV3", "JPMD500",
+        "JPMH6_LittleBird", "JPUral63", "JPZil131"
     };
 
     [DllImport("user32.dll")]
@@ -102,6 +109,7 @@ public partial class MainWindow : Window
         SaveSettings();
         UpdateGameStatus();
         RefreshAdministratorAccess();
+        RenderAdminVehicleCards();
         RenderCards();
     }
 
@@ -466,33 +474,96 @@ public partial class MainWindow : Window
 
     private async void SpawnAmenoma_Click(object sender, RoutedEventArgs e)
     {
+        await SendAdminCommandAsync(AmenomaSpawnCommand, "Amenoma Kageuchi");
+    }
+
+    private void RenderAdminVehicleCards()
+    {
+        if (AdminVehicleGrid is null) return;
+        AdminVehicleGrid.Children.Clear();
+        foreach (var vehicleId in AdminVehicleIds)
+        {
+            var image = new Image
+            {
+                Source = new System.Windows.Media.Imaging.BitmapImage(new Uri($"pack://application:,,,/Assets/AdminVehicles/{vehicleId}.jpg")),
+                Height = 112,
+                Stretch = Stretch.UniformToFill
+            };
+            var imageFrame = new Border
+            {
+                Height = 116,
+                Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#100E17")),
+                CornerRadius = new CornerRadius(8),
+                ClipToBounds = true,
+                Child = image
+            };
+            var content = new StackPanel { Width = 205 };
+            content.Children.Add(imageFrame);
+            content.Children.Add(new TextBlock { Text = vehicleId, FontSize = 11, FontWeight = FontWeights.Bold, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 9, 0, 3) });
+            content.Children.Add(new TextBlock { Text = "ЗАСПАВНИТЬ · 1 ШТ.", Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#D18AE8")), FontSize = 9, FontWeight = FontWeights.Bold, HorizontalAlignment = HorizontalAlignment.Center });
+            var vehicleButton = new Button
+            {
+                Tag = vehicleId,
+                Content = content,
+                Padding = new Thickness(10),
+                Margin = new Thickness(0, 0, 10, 10),
+                Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#21182C")),
+                BorderBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#493457")),
+                BorderThickness = new Thickness(1),
+                Cursor = Cursors.Hand,
+                ToolTip = $"#SpawnVehicle {vehicleId} 1"
+            };
+            vehicleButton.Click += AdminVehicle_Click;
+            AdminVehicleGrid.Children.Add(vehicleButton);
+        }
+    }
+
+    private async void AdminVehicle_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Button { Tag: string vehicleId } || !AdminVehicleIds.Contains(vehicleId, StringComparer.Ordinal)) return;
+        await SendAdminCommandAsync($"#SpawnVehicle {vehicleId} 1", vehicleId);
+    }
+
+    private async void AdminQuickCommand_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Button { Tag: string command }) return;
+        var allowedCommands = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "#ListPlayers", "#Location", "#ShowVehicleLocations true", "#ShowFlagLocations true",
+            "#SpawnRandomAnimal", "#SpawnRandomZombie", "#ListVehicles", "#ListSpawnedVehicles"
+        };
+        if (!allowedCommands.Contains(command)) return;
+        await SendAdminCommandAsync(command, "Команда администратора");
+    }
+
+    private async Task SendAdminCommandAsync(string command, string title)
+    {
         if (!IsCurrentUserAdministrator())
         {
             RefreshAdministratorAccess();
             ShowHome();
-            MessageBox.Show("Steam аккаунт не входит в список администраторов.", "Нет доступа", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show("Steam аккаунт не входит в список администраторов Black Raven.", "Нет доступа", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
 
         var game = Process.GetProcessesByName("SCUM").FirstOrDefault(p => p.MainWindowHandle != IntPtr.Zero);
         if (game is null)
         {
-            MessageBox.Show("Сначала запусти SCUM и дождись появления игрового окна, затем нажми на катану ещё раз.", "SCUM не запущена", MessageBoxButton.OK, MessageBoxImage.Information);
+            MessageBox.Show("Сначала запусти SCUM и дождись появления игрового окна.", "SCUM не запущена", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
 
         try
         {
-            ShowWindowAsync(game.MainWindowHandle, 9); // SW_RESTORE
+            ShowWindowAsync(game.MainWindowHandle, 9);
             if (!SetForegroundWindow(game.MainWindowHandle))
                 throw new InvalidOperationException("Windows не разрешила переключиться на окно SCUM. Переключись в игру вручную и попробуй снова.");
-
             await Task.Delay(450);
             SendVirtualKey(VkT);
             await Task.Delay(350);
-            SendUnicodeText(AmenomaSpawnCommand);
+            SendUnicodeText(command);
             SendVirtualKey(VkReturn);
-            MessageBox.Show("Команда отправлена в игровой чат SCUM:\n\n" + AmenomaSpawnCommand, "BLACK RAVEN · Amenoma", MessageBoxButton.OK, MessageBoxImage.Information);
+            MessageBox.Show("Команда отправлена в игровой чат SCUM:\n\n" + command + "\n\nПроверь ответ игры: выполнение зависит от прав администратора на сервере.", "BLACK RAVEN · " + title, MessageBoxButton.OK, MessageBoxImage.Information);
         }
         catch (Exception ex)
         {
