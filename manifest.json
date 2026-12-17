@@ -4,9 +4,9 @@
                  {
                      "id":  "blackraven-pve-client",
                      "name":  "BLACK RAVEN PVE — Полная сборка клиента",
-                     "description":  "Актуальный набор клиентских PAK-файлов SCUM из локальной папки ~mods. Сборка от 17.12.2026 16:31.",
+                     "description":  "Актуальный набор клиентских PAK-файлов SCUM из локальной папки ~mods. Сборка от 17.12.2026 20:57.",
                      "category":  "COMMUNITY",
-                     "version":  "2026.12.17-1631",
+                     "version":  "2026.12.17-2057",
                      "accent":  "#A33B3B",
                      "files":  [
                                    {
@@ -432,8 +432,8 @@
                                    {
                                        "name":  "pakchunk900-perezarijadka_P.pak",
                                        "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/pakchunk900-perezarijadka_P.pak",
-                                       "sha256":  "C668C8D7D4ABC0A93720AFCE7F6A6928074C76D346481893AD7A92BA6C31F162",
-                                       "size":  117328
+                                       "sha256":  "531BA36AB90A825B5BE653B8D63F67379CE96445A5AA8BE5391A34ACE35515CA",
+                                       "size":  122947
                                    },
                                    {
                                        "name":  "pakchunk935-mebel-Craftables_P.pak",
