@@ -189,49 +189,12 @@
                                             <GradientStop Color="#111412" Offset="1"/>
                                         </RadialGradientBrush>
                                     </Grid.Background>
-                                    <Viewbox Stretch="Uniform" Margin="1,6,8,0" HorizontalAlignment="Stretch">
-                                        <!-- Original artwork: ravencraft feather silhouette, drawn as native WPF vectors. -->
-                                        <Canvas Width="345" Height="244" Opacity=".98" ClipToBounds="True" IsHitTestVisible="False">
-                                            <Ellipse Canvas.Left="94" Canvas.Top="14" Width="194" Height="194" Stroke="#777458" StrokeThickness="1" Opacity=".38"/>
-                                            <Ellipse Canvas.Left="104" Canvas.Top="24" Width="174" Height="174" Stroke="#6E725D" StrokeThickness=".7" Opacity=".38"/>
-                                            <Ellipse Canvas.Left="117" Canvas.Top="37" Width="148" Height="148" Stroke="#81816A" StrokeThickness=".55" Opacity=".22"/>
-                                            <Path Stroke="#9A8B60" StrokeThickness=".7" Opacity=".54"
-                                                  Data="M87 111 H296 M191 6 V221 M115 38 L268 184 M114 183 L265 39"/>
-                                            <Path Stroke="#A69367" StrokeThickness="1" Opacity=".62"
-                                                  Data="M104 40 L112 32 M269 33 L277 41 M102 185 L110 193 M270 190 L278 182 M92 106 V117 M291 106 V117"/>
-                                            <Path Fill="#0A0E0D" Stroke="#9D895F" StrokeThickness="1.2"
-                                                  Data="M21 239 L52 203 L72 180 L93 151 L114 136 L146 120 C164 108 171 88 177 65 C185 41 211 22 241 24 C267 26 288 43 296 62 L304 78 C322 84 338 99 341 117 C329 109 316 106 301 107 L286 112 L272 134 L246 154 L221 184 L207 210 L201 239 Z"/>
-                                            <Path Fill="#252D24" Stroke="#464C37" StrokeThickness=".45"
-                                                  Data="M70 239 L98 199 L112 176 L125 154 L151 137 L171 124 L189 99 L180 119 L163 142 L148 167 L131 201 L125 239 Z"/>
-                                            <Path Fill="#222A22"
-                                                  Data="M131 239 L149 204 L167 177 L180 150 L188 125 L209 106 L227 98 L231 118 L217 141 L197 169 L181 204 L175 239 Z"/>
-                                            <Path Fill="#30382D" Stroke="#545441" StrokeThickness=".45"
-                                                  Data="M145 139 L158 120 L172 94 L182 64 C194 43 212 29 240 30 L259 37 L277 53 L252 46 L232 52 L218 64 L210 84 L209 108 L197 129 L177 151 L157 173 L167 145 L175 119 L161 137 Z"/>
-                                            <Path Fill="#434A35"
-                                                  Data="M211 69 L227 52 L245 45 L265 45 L279 54 L291 67 L273 65 L254 69 L238 77 L223 82 Z"/>
-                                            <Path Fill="#232A20"
-                                                  Data="M223 83 L245 74 L269 66 L290 68 L296 78 L275 83 L259 90 L241 102 L221 111 Z"/>
-                                            <Path Fill="#151C18" Stroke="#4A4D38" StrokeThickness=".8"
-                                                  Data="M223 112 L248 98 L269 86 L295 78 C313 79 333 97 338 113 L320 102 L303 100 L284 105 L270 114 L251 137 L225 165 L212 185 L209 169 L218 143 Z"/>
-                                            <Path Fill="#3B3D2D"
-                                                  Data="M270 89 L295 79 C312 82 328 93 335 108 L319 100 L304 96 L288 98 L271 109 L254 116 Z"/>
-                                            <Path Stroke="#C9A66C" StrokeThickness="1.1" Opacity=".80"
-                                                  Data="M255 73 L269 68 L279 72 M280 88 L295 83 C311 83 325 94 334 105"/>
-                                            <Path Fill="#DABA77" Data="M255 78 L265 73 L276 75 L270 81 L260 82 Z"/>
-                                            <Ellipse Canvas.Left="263.2" Canvas.Top="75.2" Width="4.3" Height="4.5" Fill="#0A0C0B"/>
-                                            <Ellipse Canvas.Left="266.4" Canvas.Top="74.8" Width="1.2" Height="1.2" Fill="#F9DC9F"/>
-                                            <Path Fill="#4D563D" Opacity=".63"
-                                                  Data="M31 239 L59 207 L79 190 L100 164 L115 154 L106 174 L85 196 L72 223 L64 239 Z"/>
-                                            <Path Stroke="#8D7D53" StrokeThickness="1.05" Opacity=".67"
-                                                  Data="M45 239 L69 216 L88 185 L110 162 M74 239 L99 212 L112 188 L132 164 M104 239 L123 217 L133 191 L151 168 M136 239 L154 204 L169 177 L187 156 M165 239 L185 201 L204 172 L223 146 M187 239 L208 196 L224 174 L243 153"/>
-                                            <Path Stroke="#687354" StrokeThickness=".8" Opacity=".64"
-                                                  Data="M154 133 L183 108 L190 82 M179 126 L199 103 L205 68 M191 147 L212 134 L221 114 M210 159 L239 129 L255 107 M231 82 L243 67 L258 59"/>
-                                            <Path Stroke="#D2AC6C" StrokeThickness="1" Opacity=".52"
-                                                  Data="M8 16 H33 M8 16 V38 M338 16 H314 M338 16 V38 M8 229 H31 M8 229 V208 M338 229 H315 M338 229 V208"/>
-                                            <Path Stroke="#97865E" StrokeThickness=".65" Opacity=".48"
-                                                  Data="M26 50 L45 40 M26 57 L51 43 M303 187 L322 176 M301 194 L321 183"/>
-                                        </Canvas>
-                                    </Viewbox>
+                                    <Rectangle IsHitTestVisible="False" SnapsToDevicePixels="True">
+                                        <Rectangle.Fill>
+                                            <ImageBrush ImageSource="pack://application:,,,/BlackRavenLauncher;component/Assets/black-raven-hero.png"
+                                                        Stretch="UniformToFill" AlignmentX="Left" AlignmentY="Center"/>
+                                        </Rectangle.Fill>
+                                    </Rectangle>
                                     <Rectangle HorizontalAlignment="Left" Width="36">
                                         <Rectangle.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
                                             <GradientStop Color="#191C1A" Offset="0"/>
