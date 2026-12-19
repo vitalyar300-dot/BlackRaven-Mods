@@ -20,6 +20,15 @@ jobs:
         with:
           dotnet-version: 8.0.x
 
+      - name: Check release version and test file-only installation
+        shell: pwsh
+        run: |
+          [xml] $project = Get-Content launcher/BlackRavenLauncher/BlackRavenLauncher.csproj
+          $version = $project.Project.PropertyGroup.Version
+          if ($env:GITHUB_REF_NAME -cne "v$version") { throw "Tag does not match project version $version." }
+          dotnet run --project launcher/InstallerTests/InstallerTests.csproj -c Release
+          if ($LASTEXITCODE -ne 0) { throw 'Installer tests failed.' }
+
       - name: Publish self-contained launcher
         shell: pwsh
         run: dotnet publish launcher/BlackRavenLauncher/BlackRavenLauncher.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:IncludeAllContentForSelfExtract=false -p:EnableCompressionInSingleFile=true -p:SatelliteResourceLanguages=ru -p:DebugType=None -p:DebugSymbols=false -o artifacts/launcher
