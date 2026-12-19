@@ -42,29 +42,33 @@ public partial class MainWindow : Window
     }
 
     private async void RefreshCatalog_Click(object sender, RoutedEventArgs e) =>
-        await RunOperationAsync("Получаем проверенный каталог…", LoadCatalogAsync);
+        await RunOperationAsync("Получаем проверенный каталог…", async token => { await LoadCatalogAsync(token); });
 
-    private async Task LoadCatalogAsync(CancellationToken token)
+    private async Task<IReadOnlyList<PluginPackage>> LoadCatalogAsync(CancellationToken token)
     {
         _liveCatalog = false;
         PackageList.ItemsSource = null;
+        PackageList.Visibility = Visibility.Collapsed;
         EmptyCatalogPanel.Visibility = Visibility.Visible;
         EmptyCatalogText.Text = "Получаем список доступных пакетов.";
         CatalogStateText.Text = "Проверка каталога…";
         UpdateControls();
         try
         {
-            var packages = await PluginInstaller.DownloadCatalogAsync(CatalogHttp, CatalogUrl, token);
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token);
+            timeout.CancelAfter(TimeSpan.FromSeconds(30));
+            var packages = await PluginInstaller.DownloadCatalogAsync(CatalogHttp, CatalogUrl, timeout.Token);
             token.ThrowIfCancellationRequested();
             var items = packages.Select(package => new CatalogEntry(package)).ToArray();
             _liveCatalog = true;
             PackageList.ItemsSource = items;
             PackageList.Visibility = items.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
             EmptyCatalogPanel.Visibility = items.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
-            if (items.Length == 1) PackageList.SelectedIndex = 0;
             CatalogStateText.Text = items.Length == 0 ? "Нет пакетов для установки" : $"Доступно пакетов: {items.Length}";
             EmptyCatalogText.Text = "В проверенном каталоге пока нет пакетов. Существующие моды не затронуты.";
-            ActivityText.Text = items.Length == 0 ? "Каталог проверен. Моды не загружались." : "Каталог проверен. Выберите пакет.";
+            ActivityText.Text = items.Length == 0 ? "Каталог проверен. Моды не загружались."
+                : "Каталог проверен. Все пакеты можно установить одной кнопкой.";
+            return packages;
         }
         catch
         {
@@ -72,7 +76,7 @@ public partial class MainWindow : Window
             PackageList.ItemsSource = null;
             PackageList.Visibility = Visibility.Collapsed;
             EmptyCatalogPanel.Visibility = Visibility.Visible;
-            EmptyCatalogText.Text = "Каталог не получен или не прошёл проверку. Установка недоступна.";
+            EmptyCatalogText.Text = "Каталог не получен или не прошёл проверку. Пакеты не изменены.";
             CatalogStateText.Text = "Каталог недоступен";
             throw;
         }
@@ -109,38 +113,74 @@ public partial class MainWindow : Window
         UpdateControls();
     }
 
-    private async void CreateMods_Click(object sender, RoutedEventArgs e)
-    {
-        if (_operation is not null || ValidateClientRoot(_gameRoot) is not string root) return;
-        await RunOperationAsync("Проверяем расположение папки Mods…", async token =>
-        {
-            var directory = await Task.Run(() =>
-            {
-                token.ThrowIfCancellationRequested();
-                return PluginInstaller.EnsureModsDirectory(root);
-            }, token);
-            ActivityText.Text = $"Папка Mods готова: {directory}";
-        });
-    }
-
     private async void InstallPackage_Click(object sender, RoutedEventArgs e)
     {
-        if (_operation is not null || !_liveCatalog || PackageList.SelectedItem is not CatalogEntry entry ||
-            ValidateClientRoot(_gameRoot) is not string root)
+        if (_operation is not null) return;
+        if (ValidateClientRoot(_gameRoot) is not string root)
         {
+            ActivityText.Text = "Выберите папку установленного клиента SCUM.";
             UpdateControls();
             return;
         }
 
-        await RunOperationAsync("Подготавливаем установку…", async token =>
+        await RunOperationAsync("Проверяем актуальный каталог…", async token =>
         {
-            var progress = new Progress<string>(message =>
+            // Reload before writing: an unavailable catalogue is different from a verified empty one.
+            var packages = await LoadCatalogAsync(token);
+            ActivityText.Text = "Подготавливаем папку Mods…";
+            await Task.Run(() =>
             {
-                if (_operation?.Token == token && !token.IsCancellationRequested)
-                    ActivityText.Text = ShortText(message, 220);
-            });
-            await PluginInstaller.InstallAsync(root, entry.Package, CatalogHttp, progress, token);
-            ActivityText.Text = $"{entry.DisplayName} {entry.Package.Version}: установка завершена. Игра не запускалась.";
+                token.ThrowIfCancellationRequested();
+                PluginInstaller.EnsureModsDirectory(root);
+            }, token);
+
+            if (packages.Count == 0)
+            {
+                ActivityText.Text = "Папка готова, проверенных пакетов пока нет.";
+                return;
+            }
+
+            var completed = 0;
+            var installing = true;
+            PluginPackage? current = null;
+            try
+            {
+                foreach (var package in packages)
+                {
+                    token.ThrowIfCancellationRequested();
+                    current = package;
+                    var number = completed + 1;
+                    ActivityText.Text = $"Пакет {number} из {packages.Count}: {package.Id}";
+                    var progress = new Progress<string>(message =>
+                    {
+                        if (installing && completed == number - 1 && _operation?.Token == token &&
+                            !token.IsCancellationRequested)
+                            ActivityText.Text = ShortText($"Пакет {number} из {packages.Count} · {message}", 220);
+                    });
+                    await Task.Run(
+                        () => PluginInstaller.InstallAsync(root, package, CatalogHttp, progress, token), token);
+                    completed++;
+                }
+
+                ActivityText.Text = $"Установлено пакетов: {completed} из {packages.Count}. Игра не запускалась.";
+            }
+            catch (OperationCanceledException) when (token.IsCancellationRequested)
+            {
+                ActivityText.Text = $"Установка отменена. Установлено пакетов: {completed} из {packages.Count}.";
+            }
+            catch (OperationCanceledException)
+            {
+                ActivityText.Text = $"Время загрузки истекло. Установлено пакетов: {completed} из {packages.Count}.";
+            }
+            catch (Exception ex) when (IsOperationError(ex))
+            {
+                ActivityText.Text = $"Не удалось установить {current?.Id ?? "пакет"}. Установлено: " +
+                    $"{completed} из {packages.Count}. {ShortText(ex.Message, 170)}";
+            }
+            finally
+            {
+                installing = false;
+            }
         });
     }
 
@@ -163,8 +203,7 @@ public partial class MainWindow : Window
         {
             ActivityText.Text = "Сервер не ответил вовремя. Повторите попытку.";
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or HttpRequestException or
-                                   InvalidDataException or InvalidOperationException or JsonException or ArgumentException)
+        catch (Exception ex) when (IsOperationError(ex))
         {
             ActivityText.Text = "Не удалось выполнить операцию. " + ShortText(ex.Message, 220);
         }
@@ -175,7 +214,9 @@ public partial class MainWindow : Window
         }
     }
 
-    private void PackageSelection_Changed(object sender, SelectionChangedEventArgs e) => UpdateControls();
+    private static bool IsOperationError(Exception ex) =>
+        ex is IOException or UnauthorizedAccessException or HttpRequestException or
+            InvalidDataException or InvalidOperationException or JsonException or ArgumentException;
 
     private void CancelOperation_Click(object sender, RoutedEventArgs e)
     {
@@ -200,11 +241,8 @@ public partial class MainWindow : Window
         var busy = _operation is not null;
         var gameFound = ValidateClientRoot(_gameRoot) is not null;
         ChooseFolderButton.IsEnabled = !busy;
-        CreateModsButton.IsEnabled = !busy && gameFound;
         RefreshButton.IsEnabled = !busy;
-        PackageList.IsEnabled = !busy;
-        var selected = PackageList.SelectedItem is CatalogEntry;
-        InstallButton.IsEnabled = !busy && gameFound && _liveCatalog && selected;
+        InstallButton.IsEnabled = !busy && gameFound;
         CancelButton.Visibility = busy ? Visibility.Visible : Visibility.Collapsed;
         CancelButton.IsEnabled = busy && _operation?.IsCancellationRequested == false;
         ActivityProgress.Visibility = busy ? Visibility.Visible : Visibility.Collapsed;
@@ -212,8 +250,8 @@ public partial class MainWindow : Window
         GameHintText.Text = gameFound ? "Пакеты устанавливаются в SCUM/Mods выбранного клиента."
             : "Выберите папку установленного клиента SCUM.";
         InstallHintText.Text = !gameFound ? "Сначала укажите папку игры."
-            : !selected ? "Выберите доступный пакет из проверенного каталога."
-            : "Закройте игру перед установкой. Лаунчер её не откроет.";
+            : !_liveCatalog ? "При установке проверим каталог. Закройте SCUM."
+            : "Кнопка подготовит папку Mods и установит все проверенные пакеты.";
     }
 
     private void CopyCommunityLink_Click(object sender, RoutedEventArgs e)
@@ -299,7 +337,8 @@ public partial class MainWindow : Window
     }
 
     private static bool IsClientRoot(string root) =>
-        File.Exists(Path.Combine(root, "SCUM", "Binaries", "Win64", "SCUM.exe")) &&
+        (File.Exists(Path.Combine(root, "SCUM", "Binaries", "Win64", "SCUM.exe")) ||
+         File.Exists(Path.Combine(root, "SCUM", "Binaries", "Win64", "SCUM-Win64-Shipping.exe"))) &&
         Directory.Exists(Path.Combine(root, "SCUM", "Content", "Paks"));
 
     private static string? FindInstalledClient()

@@ -20,6 +20,7 @@ internal static class Program
     {
         (string Name, Func<Task> Test)[] cases =
         [
+            ("empty approved catalog prepares only the automatic Mods directory", PrepareModsWithEmptyCatalogAsync),
             ("paired content-only fixture installs to Mods and preserves other files", AcceptPairedPayloadAsync),
             ("missing or unrelated signature sidecar is rejected", RejectUnsignedAsync),
             ("unsafe names and platform layout rejected before filesystem access", RejectUnsafeCatalogAsync),
@@ -81,6 +82,21 @@ internal static class Program
 
     private static Task Install(Sandbox box, PluginPackage package, HttpClient client, CancellationToken token = default) =>
         PluginInstaller.InstallAsync(box.InstallSelection, package, client, null, token);
+
+    private static Task PrepareModsWithEmptyCatalogAsync()
+    {
+        using var box = new Sandbox(createManualPlugin: false);
+        var expected = Path.Combine(box.Game, "Mods");
+        Assert(!Directory.Exists(expected), "Sandbox unexpectedly contains Mods before preparing it");
+        Assert(PluginInstaller.ValidateCatalog("{\"schemaVersion\":1,\"plugins\":[]}").Count == 0,
+            "Approved empty catalog was rejected");
+        var first = PluginInstaller.EnsureModsDirectory(box.InstallSelection);
+        var repeated = PluginInstaller.EnsureModsDirectory(box.InstallSelection);
+        Assert(first == expected && repeated == expected && Directory.Exists(expected), "Unexpected Mods path");
+        Assert(!Directory.EnumerateFileSystemEntries(expected).Any(), "An empty catalog created unexpected plugin files");
+        box.AssertUnrelated();
+        return Task.CompletedTask;
+    }
 
     private static async Task AcceptPairedPayloadAsync()
     {
@@ -279,7 +295,7 @@ internal static class Program
         internal string Game { get; }
         internal string Target => Path.Combine(Game, "Mods", Id);
 
-        internal Sandbox(bool createGameSentinel = true)
+        internal Sandbox(bool createGameSentinel = true, bool createManualPlugin = true)
         {
             InstallSelection = Path.Combine(_root, "SteamLibrary", "steamapps", "common", "SCUM");
             Game = Path.Combine(InstallSelection, "SCUM");
@@ -288,7 +304,7 @@ internal static class Program
             Sentinel("Content/Paks/stock-marker.pak", "stock sentinel");
             Sentinel("Content/Paks/~mods/legacy-marker.pak", "legacy sentinel");
             Sentinel($"Content/Paks/~mods/{Id}.pak", "same-stem legacy sentinel");
-            Sentinel("Mods/ManualPlugin/Config/Game.ini", "unrelated plugin sentinel");
+            if (createManualPlugin) Sentinel("Mods/ManualPlugin/Config/Game.ini", "unrelated plugin sentinel");
         }
 
         internal string Destination(string path) => Path.Combine(Target, path.Replace('/', Path.DirectorySeparatorChar));
