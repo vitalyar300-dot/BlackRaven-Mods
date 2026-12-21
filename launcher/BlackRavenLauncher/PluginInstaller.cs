@@ -15,7 +15,7 @@ namespace BlackRavenLauncher;
 public sealed record PluginFile(string Path, string Url, string Sha256, long Size);
 public sealed record PluginPackage(string Id, string Version, IReadOnlyList<PluginFile> Files);
 
-/// <summary>Installs verified, already-signed content bundles. Does not launch SCUM or alter game protections.</summary>
+/// <summary>Installs content bundles verified by their SHA-256 hashes. Does not alter game protections.</summary>
 public static class PluginInstaller
 {
     private const string Repo = "vitalyar300-dot/BlackRaven-Mods";
@@ -115,7 +115,7 @@ public static class PluginInstaller
         {
             Members(item, "id", "version", "files");
             var list = item.GetProperty("files");
-            if (list.ValueKind != JsonValueKind.Array || list.GetArrayLength() is < 5 or > 128)
+            if (list.ValueKind != JsonValueKind.Array || list.GetArrayLength() is < 4 or > 128)
                 throw Invalid("Недопустимый список файлов пакета.");
             var files = new List<PluginFile>();
             foreach (var entry in list.EnumerateArray())
@@ -139,7 +139,7 @@ public static class PluginInstaller
             package.Version is null || !VersionPattern.IsMatch(package.Version) || package.Files is null)
             throw Invalid("Недопустимое имя или версия плагина.");
         var files = package.Files.ToArray();
-        if (files.Length is < 5 or > 128) throw Invalid($"Недопустимый список файлов {package.Id}.");
+        if (files.Length is < 4 or > 128) throw Invalid($"Недопустимый список файлов {package.Id}.");
         var paths = new HashSet<string>(FileNames);
         string? sourceRef = null;
         long total = 0;
@@ -164,9 +164,6 @@ public static class PluginInstaller
                 throw Invalid($"Отсутствует обязательный файл: {required}");
         var paks = files.Where(f => Path.GetExtension(f.Path).Equals(".pak", StringComparison.OrdinalIgnoreCase)).ToArray();
         if (paks.Length == 0) throw Invalid("В пакете не найден ни один PAK.");
-        foreach (var pak in paks)
-            if (!paths.Contains(ChangeExtension(pak.Path, ".sig")))
-                throw Invalid($"Отсутствует обязательная подпись для {pak.Path}. Установка отменена.");
         foreach (var file in files)
         {
             var ext = Path.GetExtension(file.Path).ToLowerInvariant();

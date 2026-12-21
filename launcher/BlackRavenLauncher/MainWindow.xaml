@@ -122,6 +122,8 @@
                                 <Button x:Name="ChooseFolderButton" Content="Выбрать папку" Click="ChooseFolder_Click" FontSize="12"/>
                                 <Button x:Name="CreateModsButton" Content="Создать папку Mods" Click="CreateMods_Click"
                                         IsEnabled="False" FontSize="12" Margin="0,6,0,0"/>
+                                <Button x:Name="LaunchGameButton" Content="Запустить игру" Click="LaunchGame_Click"
+                                        IsEnabled="False" FontSize="12" Margin="0,6,0,0"/>
                             </StackPanel>
                         </Grid>
                     </Border>

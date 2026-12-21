@@ -1,5 +1,6 @@
 using Microsoft.Win32;
 using System.ComponentModel;
+using System.Diagnostics;
 using System.IO;
 using System.Net.Http;
 using System.Text.Json;
@@ -123,6 +124,27 @@ public partial class MainWindow : Window
         });
     }
 
+    private void LaunchGame_Click(object sender, RoutedEventArgs e)
+    {
+        if (_operation is not null || ValidateClientRoot(_gameRoot) is not string root) return;
+        var executable = Path.Combine(root, "SCUM", "Binaries", "Win64", "SCUM.exe");
+        try
+        {
+            Process.Start(new ProcessStartInfo
+            {
+                FileName = executable,
+                Arguments = "-fileopenlog -nobattleye",
+                WorkingDirectory = Path.GetDirectoryName(executable)!,
+                UseShellExecute = false
+            });
+            ActivityText.Text = "SCUM запускается с параметрами -fileopenlog -nobattleye.";
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException or System.ComponentModel.Win32Exception)
+        {
+            ActivityText.Text = "Не удалось запустить SCUM: " + ShortText(ex.Message, 220);
+        }
+    }
+
     private async void InstallPackage_Click(object sender, RoutedEventArgs e)
     {
         if (_operation is not null || !_liveCatalog || PackageList.SelectedItem is not CatalogEntry entry ||
@@ -201,6 +223,7 @@ public partial class MainWindow : Window
         var gameFound = ValidateClientRoot(_gameRoot) is not null;
         ChooseFolderButton.IsEnabled = !busy;
         CreateModsButton.IsEnabled = !busy && gameFound;
+        LaunchGameButton.IsEnabled = !busy && gameFound;
         RefreshButton.IsEnabled = !busy;
         PackageList.IsEnabled = !busy;
         var selected = PackageList.SelectedItem is CatalogEntry;

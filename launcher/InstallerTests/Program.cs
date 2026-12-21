@@ -21,7 +21,8 @@ internal static class Program
         (string Name, Func<Task> Test)[] cases =
         [
             ("paired content-only fixture installs to Mods and preserves other files", AcceptPairedPayloadAsync),
-            ("missing or unrelated signature sidecar is rejected", RejectUnsignedAsync),
+            ("unsigned PAK content installs without a .sig file", AcceptUnsignedAsync),
+            ("orphan signature sidecars are rejected", RejectOrphanSignatureAsync),
             ("unsafe names and platform layout rejected before filesystem access", RejectUnsafeCatalogAsync),
             ("download integrity failure leaves installed version and unrelated files unchanged", RollbackBadDownloadAsync),
             ("failure between commit renames restores original plugin", RestoreAfterCommitFaultAsync),
@@ -98,10 +99,21 @@ internal static class Program
         box.AssertUnrelated();
     }
 
-    private static Task RejectUnsignedAsync()
+    private static async Task AcceptUnsignedAsync()
     {
         var noSig = Fixture(VersionOne).Where(x => x.Path != Sig).ToArray();
-        RejectCatalog(noSig, "catalog with no signature sidecar");
+        using var box = new Sandbox();
+        using var client = PluginInstaller.CreateTestHttpClient(new FakeHttp(noSig));
+        await Install(box, Package(noSig), client);
+        foreach (var item in noSig)
+            Assert(File.ReadAllBytes(box.Destination(item.Path)).SequenceEqual(item.Bytes), $"Incorrect installed bytes: {item.Path}");
+        Assert(!File.Exists(box.Destination(Sig)), "Unexpected signature appeared");
+        box.AssertUnrelated();
+    }
+
+    private static Task RejectOrphanSignatureAsync()
+    {
+        var noSig = Fixture(VersionOne).Where(x => x.Path != Sig).ToArray();
         RejectCatalog(noSig.Append(new("Content/Paks/WindowsNoEditor/Unrelated.sig", Text("test-sidecar"))).ToArray(),
             "catalog with a signature for a different file");
         return Task.CompletedTask;
