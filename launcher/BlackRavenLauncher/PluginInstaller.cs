@@ -401,23 +401,32 @@ public static class PluginInstaller
         if (url is null || url.Length > 1024 || url.Any(c => c <= 32 || c >= 127) ||
             url.IndexOfAny(new[] { '%', '\\', '?', '#', '@' }) >= 0 ||
             !Uri.TryCreate(url, UriKind.Absolute, out var uri) || uri.Scheme != Uri.UriSchemeHttps ||
-            !uri.IsDefaultPort || !uri.IdnHost.Equals("raw.githubusercontent.com", StringComparison.OrdinalIgnoreCase) ||
+            !uri.IsDefaultPort ||
+            !(uri.IdnHost.Equals("raw.githubusercontent.com", StringComparison.OrdinalIgnoreCase) ||
+              uri.IdnHost.Equals("media.githubusercontent.com", StringComparison.OrdinalIgnoreCase)) ||
             uri.UserInfo.Length != 0)
             throw Invalid("Разрешены только прямые HTTPS-адреса доверенного каталога.");
         var parts = uri.AbsolutePath.Split('/');
-        if (parts.Length < 5 || !parts[1].Equals(Repo.Split('/')[0], StringComparison.OrdinalIgnoreCase) ||
-            !parts[2].Equals(Repo.Split('/')[1], StringComparison.OrdinalIgnoreCase) ||
-            !RefPattern.IsMatch(parts[3]) || parts[3].EndsWith('.') || parts[3].Contains("..", StringComparison.Ordinal))
+        var media = uri.IdnHost.Equals("media.githubusercontent.com", StringComparison.OrdinalIgnoreCase);
+        var offset = media ? 1 : 0;
+        if (parts.Length < 5 + offset ||
+            (media && !parts[1].Equals("media", StringComparison.Ordinal)) ||
+            !parts[1 + offset].Equals(Repo.Split('/')[0], StringComparison.OrdinalIgnoreCase) ||
+            !parts[2 + offset].Equals(Repo.Split('/')[1], StringComparison.OrdinalIgnoreCase) ||
+            !RefPattern.IsMatch(parts[3 + offset]) || parts[3 + offset].EndsWith('.') ||
+            parts[3 + offset].Contains("..", StringComparison.Ordinal))
             throw Invalid("Неизвестный репозиторий или версия каталога.");
-        var expected = "/" + Repo + "/" + parts[3] + "/" +
+        var prefix = media ? "/media" : "";
+        var expected = prefix + "/" + Repo + "/" + parts[3 + offset] + "/" +
             (id is null ? "plugin-catalog.json" : "files/plugins/" + id + "/" + path);
-        if (!uri.AbsolutePath.Equals(expected, StringComparison.Ordinal) ||
-            !url.Equals("https://raw.githubusercontent.com" + expected, StringComparison.Ordinal))
+        if ((id is null && prefix.Length != 0) ||
+            !uri.AbsolutePath.Equals(expected, StringComparison.Ordinal) ||
+            !url.Equals("https://" + uri.IdnHost + expected, StringComparison.Ordinal))
             throw Invalid("Путь загрузки не соответствует разрешённому файлу пакета.");
         return uri;
     }
 
-    private static string RepositoryRef(Uri uri) => uri.AbsolutePath.Split('/')[3];
+    private static string RepositoryRef(Uri uri) => uri.AbsolutePath.Split('/')[uri.IdnHost.Equals("media.githubusercontent.com", StringComparison.OrdinalIgnoreCase) ? 4 : 3];
 
     private static void CheckResponse(HttpResponseMessage response, Uri expected)
     {

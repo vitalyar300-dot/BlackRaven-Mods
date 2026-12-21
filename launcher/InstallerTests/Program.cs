@@ -22,6 +22,7 @@ internal static class Program
         [
             ("paired content-only fixture installs to Mods and preserves other files", AcceptPairedPayloadAsync),
             ("unsigned PAK content installs without a .sig file", AcceptUnsignedAsync),
+            ("GitHub LFS media URLs are validated and accepted", AcceptGitHubMediaAsync),
             ("orphan signature sidecars are rejected", RejectOrphanSignatureAsync),
             ("unsafe names and platform layout rejected before filesystem access", RejectUnsafeCatalogAsync),
             ("download integrity failure leaves installed version and unrelated files unchanged", RollbackBadDownloadAsync),
@@ -108,6 +109,33 @@ internal static class Program
         foreach (var item in noSig)
             Assert(File.ReadAllBytes(box.Destination(item.Path)).SequenceEqual(item.Bytes), $"Incorrect installed bytes: {item.Path}");
         Assert(!File.Exists(box.Destination(Sig)), "Unexpected signature appeared");
+        box.AssertUnrelated();
+    }
+
+    private static async Task AcceptGitHubMediaAsync()
+    {
+        using var box = new Sandbox();
+        var files = Fixture(VersionOne).Where(x => x.Path != Sig).ToArray();
+        using var client = PluginInstaller.CreateTestHttpClient(new FakeHttp(files));
+        var pakUrl = "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/plugins/" + Id + "/" + Pak;
+        var package = Package(files);
+        var changed = package with
+        {
+            Files = package.Files.Select(file => file.Path == Pak ? file with { Url = pakUrl } : file).ToArray()
+        };
+        var catalogJson = JsonSerializer.Serialize(new
+        {
+            schemaVersion = 1,
+            plugins = new[] { new
+            {
+                id = Id, version = VersionOne,
+                files = changed.Files.Select(f => new { path = f.Path, url = f.Url, sha256 = f.Sha256, size = f.Size })
+            } }
+        });
+        var parsed = PluginInstaller.ValidateCatalog(catalogJson).Single();
+        using var mixedClient = PluginInstaller.CreateTestHttpClient(new FakeHttp(files, substituteMedia: true));
+        await Install(box, parsed, mixedClient);
+        Assert(File.Exists(box.Destination(Pak)), "LFS PAK not installed");
         box.AssertUnrelated();
     }
 
@@ -262,9 +290,12 @@ internal static class Program
         if (!condition) throw new InvalidOperationException(message);
     }
 
-    private sealed class FakeHttp(IEnumerable<Payload> source, Action? onRequest = null) : HttpMessageHandler
+    private sealed class FakeHttp(IEnumerable<Payload> source, Action? onRequest = null, bool substituteMedia = false) : HttpMessageHandler
     {
-        private readonly Dictionary<string, byte[]> _files = source.ToDictionary(p => Url(p.Path), p => p.Bytes);
+        private readonly Dictionary<string, byte[]> _files = source.ToDictionary(p =>
+            substituteMedia && p.Path == Pak
+                ? "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/plugins/" + Id + "/" + p.Path
+                : Url(p.Path), p => p.Bytes);
         internal System.Collections.Concurrent.ConcurrentBag<string> Requested { get; } = new();
 
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
