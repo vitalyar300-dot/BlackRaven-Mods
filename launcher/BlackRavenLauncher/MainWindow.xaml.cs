@@ -42,7 +42,9 @@ public partial class MainWindow : Window
         _initialized = true;
         try
         {
-            if (await LauncherAutoUpdater.CheckAndStartAsync(CancellationToken.None)) return;
+            ActivityText.Text = "Проверяем обновления Black Raven…";
+            var updateProgress = new Progress<string>(message => ActivityText.Text = message);
+            if (await LauncherAutoUpdater.CheckAndStartAsync(CancellationToken.None, updateProgress)) return;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or
                                    HttpRequestException or InvalidDataException or

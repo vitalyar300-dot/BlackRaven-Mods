@@ -14,7 +14,7 @@ internal static class LauncherAutoUpdater
     private const string ReleaseApi = "https://api.github.com/repos/vitalyar300-dot/BlackRaven-Mods/releases/latest";
     private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromMinutes(15) };
 
-    internal static async Task<bool> CheckAndStartAsync(CancellationToken token)
+    internal static async Task<bool> CheckAndStartAsync(CancellationToken token, IProgress<string>? progress = null)
     {
         using var check = CancellationTokenSource.CreateLinkedTokenSource(token);
         check.CancelAfter(TimeSpan.FromSeconds(20));
@@ -34,6 +34,7 @@ internal static class LauncherAutoUpdater
         var checksum = assets.FirstOrDefault(a => a.GetProperty("name").GetString() == "BLACK-RAVEN.exe.sha256");
         if (executable.ValueKind == JsonValueKind.Undefined || checksum.ValueKind == JsonValueKind.Undefined)
             throw new InvalidDataException("В GitHub Releases нет BLACK-RAVEN.exe и его SHA-256.");
+        progress?.Report("Доступно обновление " + latest + ". Проверяем контрольную сумму…");
         var fileUrl = VerifiedReleaseUrl(executable.GetProperty("browser_download_url").GetString(), root.GetProperty("tag_name").GetString()!, "BLACK-RAVEN.exe");
         var checksumUrl = VerifiedReleaseUrl(checksum.GetProperty("browser_download_url").GetString(), root.GetProperty("tag_name").GetString()!, "BLACK-RAVEN.exe.sha256");
         var expectedSize = executable.GetProperty("size").GetInt64();
@@ -53,6 +54,7 @@ internal static class LauncherAutoUpdater
         var stagedFile = Path.Combine(directory, "BLACK-RAVEN-" + latest + "-" + Guid.NewGuid().ToString("N") + ".update.exe");
         try
         {
+            progress?.Report("Скачиваем BLACK RAVEN " + latest + "…");
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token);
             timeout.CancelAfter(TimeSpan.FromMinutes(15));
             using var download = await Http.GetAsync(fileUrl, HttpCompletionOption.ResponseHeadersRead, timeout.Token);
@@ -61,8 +63,25 @@ internal static class LauncherAutoUpdater
             await using (var output = new FileStream(stagedFile, FileMode.CreateNew, FileAccess.Write,
                 FileShare.None, 128 * 1024, FileOptions.Asynchronous | FileOptions.SequentialScan))
             {
-                await source.CopyToAsync(output, timeout.Token);
+                var buffer = new byte[128 * 1024];
+                long total = 0;
+                var lastPercent = -1;
+                while (true)
+                {
+                    var count = await source.ReadAsync(buffer, timeout.Token);
+                    if (count == 0) break;
+                    total += count;
+                    if (total > expectedSize) throw new InvalidDataException("Обновление больше объявленного размера.");
+                    await output.WriteAsync(buffer.AsMemory(0, count), timeout.Token);
+                    var percent = (int)(100 * total / expectedSize);
+                    if (percent > lastPercent)
+                    {
+                        lastPercent = percent;
+                        progress?.Report("Скачиваем BLACK RAVEN " + latest + " — " + percent + "%");
+                    }
+                }
             }
+            progress?.Report("Проверяем целостность EXE…");
             if (new FileInfo(stagedFile).Length != expectedSize)
                 throw new InvalidDataException("Размер скачанного EXE не совпал с GitHub Release.");
             await using (var stream = File.OpenRead(stagedFile))
@@ -72,6 +91,7 @@ internal static class LauncherAutoUpdater
                     throw new InvalidDataException("Контрольная сумма скачанного EXE не совпала.");
             }
 
+            progress?.Report("Перезапускаем лаунчер для замены старой версии…");
             StartReplacement(stagedFile);
             Application.Current.Shutdown();
             return true;
