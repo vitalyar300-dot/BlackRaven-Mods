@@ -87,7 +87,14 @@ public static class PluginInstaller
         {
             foreach (var file in package.Files)
             {
-                if (!StringComparer.Ordinal.Equals(RepositoryRef(uri), RepositoryRef(new Uri(file.Url))))
+                // A moving branch (main) is only the trusted entry point for the catalog.
+                // Individual files may be pinned to a single immutable commit so their
+                // content remains verifiable as main advances. CheckPackage already
+                // enforces that all files in one plugin share the same repository ref.
+                var catalogRef = RepositoryRef(uri);
+                var fileRef = RepositoryRef(new Uri(file.Url));
+                if (!StringComparer.Ordinal.Equals(catalogRef, fileRef) &&
+                    !(StringComparer.Ordinal.Equals(catalogRef, "main") && IsFullCommitSha(fileRef)))
                     throw Invalid($"Файл {file.Path} относится к другой версии каталога.");
             }
         }
@@ -579,6 +586,9 @@ public static class PluginInstaller
     }
 
     private static string RepositoryRef(Uri uri) => uri.AbsolutePath.Split('/')[uri.IdnHost.Equals("media.githubusercontent.com", StringComparison.OrdinalIgnoreCase) ? 4 : 3];
+
+    private static bool IsFullCommitSha(string gitRef) =>
+        gitRef.Length == 40 && gitRef.All(Uri.IsHexDigit);
 
     private static void CheckResponse(HttpResponseMessage response, Uri expected)
     {

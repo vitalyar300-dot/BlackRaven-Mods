@@ -31,6 +31,8 @@ internal static class Program
             ("paired content-only fixture installs to Mods and preserves other files", AcceptPairedPayloadAsync),
             ("unsigned PAK content installs without a .sig file", AcceptUnsignedAsync),
             ("GitHub LFS media URLs are validated and accepted", AcceptGitHubMediaAsync),
+            ("main catalog accepts files pinned to one immutable commit", AcceptPinnedCommitCatalogAsync),
+            ("main catalog rejects mutable or inconsistent plugin refs", RejectUntrustedCatalogRefAsync),
             ("orphan signature sidecars are rejected", RejectOrphanSignatureAsync),
             ("unsafe names and platform layout rejected before filesystem access", RejectUnsafeCatalogAsync),
             ("download integrity failure leaves installed version and unrelated files unchanged", RollbackBadDownloadAsync),
@@ -274,6 +276,34 @@ internal static class Program
         box.AssertUnrelated();
     }
 
+    private static async Task AcceptPinnedCommitCatalogAsync()
+    {
+        const string sha = "dc1259e79f9b9db827c8dcd9b793081b47a628f3";
+        var files = Fixture(VersionOne).Where(x => x.Path != Sig).ToArray();
+        var catalogUrl = "https://raw.githubusercontent.com/vitalyar300-dot/BlackRaven-Mods/main/plugin-catalog.json";
+        var catalog = Catalog(files).Replace("/main/files/plugins/", "/" + sha + "/files/plugins/");
+        catalog = catalog.Replace("https://raw.githubusercontent.com/vitalyar300-dot/BlackRaven-Mods/" + sha + "/files/plugins/" + Id + "/" + Pak,
+            "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/" + sha + "/files/plugins/" + Id + "/" + Pak);
+        using var http = PluginInstaller.CreateTestHttpClient(new CatalogHttp(catalogUrl, catalog));
+        var packages = await PluginInstaller.DownloadCatalogAsync(http, catalogUrl, CancellationToken.None);
+        Assert(packages.Count == 1 && packages[0].Files.Count == 4, "Pinned catalog was not loaded");
+    }
+
+    private static async Task RejectUntrustedCatalogRefAsync()
+    {
+        const string sha = "dc1259e79f9b9db827c8dcd9b793081b47a628f3";
+        var files = Fixture(VersionOne).Where(x => x.Path != Sig).ToArray();
+        var catalogUrl = "https://raw.githubusercontent.com/vitalyar300-dot/BlackRaven-Mods/main/plugin-catalog.json";
+        var mutableCatalog = Catalog(files).Replace("/main/files/plugins/", "/experimental/files/plugins/");
+        using (var http = PluginInstaller.CreateTestHttpClient(new CatalogHttp(catalogUrl, mutableCatalog)))
+            await ExpectRejectionAsync(async () => { await PluginInstaller.DownloadCatalogAsync(http, catalogUrl, CancellationToken.None); }, "untrusted branch ref");
+
+        var mixedCatalog = Catalog(files).Replace("/main/files/plugins/", "/" + sha + "/files/plugins/")
+            .Replace("/" + sha + "/files/plugins/" + Id + "/Config/Game.ini", "/main/files/plugins/" + Id + "/Config/Game.ini");
+        using (var http = PluginInstaller.CreateTestHttpClient(new CatalogHttp(catalogUrl, mixedCatalog)))
+            await ExpectRejectionAsync(async () => { await PluginInstaller.DownloadCatalogAsync(http, catalogUrl, CancellationToken.None); }, "mixed plugin revisions");
+    }
+
     private static Task RejectOrphanSignatureAsync()
     {
         var noSig = Fixture(VersionOne).Where(x => x.Path != Sig).ToArray();
@@ -423,6 +453,20 @@ internal static class Program
     private static void Assert(bool condition, string message)
     {
         if (!condition) throw new InvalidOperationException(message);
+    }
+
+    private sealed class CatalogHttp(string url, string catalog) : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
+        {
+            ct.ThrowIfCancellationRequested();
+            Assert(request.RequestUri?.AbsoluteUri == url, "Unexpected catalog request");
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                RequestMessage = request,
+                Content = new ByteArrayContent(Encoding.UTF8.GetBytes(catalog))
+            });
+        }
     }
 
     private sealed class FakeHttp(IEnumerable<Payload> source, Action? onRequest = null, bool substituteMedia = false) : HttpMessageHandler
