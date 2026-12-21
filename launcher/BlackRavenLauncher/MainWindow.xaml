@@ -1,7 +1,7 @@
 <Window x:Class="BlackRavenLauncher.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="BLACK RAVEN PVE · Установка модов SCUM"
+        Title="BLACK RAVEN PVE · Лаунчер SCUM"
         Icon="Assets/black-raven.ico" Height="820" Width="1230" MinHeight="650" MinWidth="900"
         WindowStartupLocation="CenterScreen" Background="#0A0C0D"
         Foreground="#F1EFE9" Loaded="Window_Loaded" Closing="Window_Closing"
@@ -122,7 +122,7 @@
                     <Rectangle Height="1" Fill="#32332B" Margin="0,0,0,20"/>
                     <TextBlock Text="РАБОЧАЯ СТАНЦИЯ" Style="{StaticResource Overline}" Margin="0,0,0,8"/>
                     <TextBlock Text="Установка модов" FontSize="17" FontWeight="SemiBold"/>
-                    <TextBlock Text="Один установщик для пакетов Black Raven PVE." TextWrapping="Wrap" FontSize="13"
+                     <TextBlock Text="Моды сообщества и запуск SCUM с параметрами моддинга." TextWrapping="Wrap" FontSize="13"
                                Foreground="{StaticResource BrDust}" LineHeight="19" Margin="0,6,0,0"/>
                     <Border Background="#191C18" BorderBrush="#33382E" BorderThickness="1" CornerRadius="9" Padding="9" Margin="0,22,0,0">
                         <Grid>
@@ -130,8 +130,8 @@
                             <Path Data="{StaticResource ShieldMark}" Stroke="#C5AE7D" StrokeThickness="1.5" Width="17" Height="17"
                                   Stretch="Uniform" VerticalAlignment="Top" HorizontalAlignment="Left" Margin="1,2,0,0"/>
                             <StackPanel Grid.Column="1">
-                                <TextBlock Text="Только установка" FontWeight="SemiBold" FontSize="12" TextWrapping="Wrap"/>
-                                <TextBlock Text="Не запускает игру. Не меняет её защиту." TextWrapping="Wrap" FontSize="11"
+                                 <TextBlock Text="Запуск SCUM" FontWeight="SemiBold" FontSize="12" TextWrapping="Wrap"/>
+                                 <TextBlock Text="По кнопке «Играть»: -fileopenlog -nobattleye." TextWrapping="Wrap" FontSize="11"
                                            Foreground="{StaticResource BrDust}" LineHeight="16" Margin="0,4,0,0"/>
                             </StackPanel>
                         </Grid>
@@ -139,8 +139,9 @@
                 </StackPanel>
                 <StackPanel DockPanel.Dock="Bottom">
                     <Rectangle Height="1" Fill="#32332B" Margin="0,0,0,12"/>
-                    <Button Style="{StaticResource BrButton}" Padding="6,8" Content="Копировать ссылку GitHub"
-                            Click="CopyCommunityLink_Click" ToolTip="Скопировать ссылку на репозиторий Black Raven"/>
+                    <Button x:Name="RemoveButton" Style="{StaticResource BrButton}" Padding="6,8" Content="Удалить моды"
+                            IsEnabled="False" Click="RemoveMods_Click" AutomationProperties.Name="Удалить моды"
+                            ToolTip="Удалить моды с подтверждённой установкой из лаунчера 0.4.20 или новее"/>
                     <TextBlock x:Name="VersionText" Text="BLACK RAVEN" Style="{StaticResource Overline}"
                                Foreground="#A6A596" Margin="0,12,0,0"/>
                 </StackPanel>
@@ -158,7 +159,7 @@
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <TextBlock Text="BLACK RAVEN PVE" Style="{StaticResource Overline}"/>
                     <TextBlock Text="   /   " Foreground="#696A5D" FontWeight="Bold" FontSize="11"/>
-                    <TextBlock Text="УСТАНОВЩИК" Style="{StaticResource Overline}" Foreground="#AEADA1"/>
+                    <TextBlock Text="ЛАУНЧЕР" Style="{StaticResource Overline}" Foreground="#AEADA1"/>
                 </StackPanel>
                 <Border CornerRadius="10" Padding="8,4" Background="#171A16" BorderBrush="#30372D"
                         BorderThickness="1" HorizontalAlignment="Right" VerticalAlignment="Center">
@@ -223,6 +224,10 @@
                                             <TextBlock Text="Установить моды" Foreground="#17160F" FontSize="15" FontWeight="Bold"/>
                                         </StackPanel>
                                     </Button>
+                                    <Button x:Name="PlayButton" Style="{StaticResource BrButton}" Content="Играть"
+                                            MinHeight="47" MinWidth="86" Padding="16,8" Margin="4,0,0,0" IsEnabled="False"
+                                            Click="Play_Click" AutomationProperties.Name="Играть"
+                                             ToolTip="Запустить SCUM.exe с -fileopenlog -nobattleye"/>
                                     <Button x:Name="CancelButton" Style="{StaticResource BrButton}" Content="Отменить"
                                             Margin="8,3,0,3" Visibility="Collapsed" Click="CancelOperation_Click"/>
                                 </WrapPanel>

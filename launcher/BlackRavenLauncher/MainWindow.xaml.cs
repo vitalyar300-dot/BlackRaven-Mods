@@ -1,5 +1,6 @@
 using Microsoft.Win32;
 using System.ComponentModel;
+using System.Diagnostics;
 using System.IO;
 using System.Net.Http;
 using System.Text.Json;
@@ -12,7 +13,10 @@ namespace BlackRavenLauncher;
 public partial class MainWindow : Window
 {
     private const string CatalogUrl = "https://raw.githubusercontent.com/vitalyar300-dot/BlackRaven-Mods/main/plugin-catalog.json";
-    private const string CommunityUrl = "https://github.com/vitalyar300-dot/BlackRaven-Mods";
+    private const string SteamGameUri = "steam://run/513710";
+    private const string GameArguments = "-fileopenlog -nobattleye";
+    private readonly Action<string> _openSteamUri;
+    private readonly Func<string, bool> _confirmRemoval;
     private static readonly HttpClient CatalogHttp = PluginInstaller.CreateHttpClient();
     private readonly string _settingsDirectory = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "BlackRavenLauncher");
@@ -21,8 +25,12 @@ public partial class MainWindow : Window
     private bool _initialized;
     private bool _liveCatalog;
 
-    public MainWindow()
+    public MainWindow() : this(OpenSteamUri, null) { }
+
+    internal MainWindow(Action<string> openSteamUri, Func<string, bool>? confirmRemoval)
     {
+        _openSteamUri = openSteamUri ?? throw new ArgumentNullException(nameof(openSteamUri));
+        _confirmRemoval = confirmRemoval ?? ConfirmRemoval;
         InitializeComponent();
         var version = typeof(MainWindow).Assembly.GetName().Version;
         VersionText.Text = version is null ? "BLACK RAVEN" : $"BLACK RAVEN  /  {version.ToString(3)}";
@@ -243,6 +251,8 @@ public partial class MainWindow : Window
         ChooseFolderButton.IsEnabled = !busy;
         RefreshButton.IsEnabled = !busy;
         InstallButton.IsEnabled = !busy && gameFound;
+        RemoveButton.IsEnabled = !busy && gameFound;
+        PlayButton.IsEnabled = !busy && gameFound;
         CancelButton.Visibility = busy ? Visibility.Visible : Visibility.Collapsed;
         CancelButton.IsEnabled = busy && _operation?.IsCancellationRequested == false;
         ActivityProgress.Visibility = busy ? Visibility.Visible : Visibility.Collapsed;
@@ -254,16 +264,60 @@ public partial class MainWindow : Window
             : "Кнопка подготовит папку Mods и установит все проверенные пакеты.";
     }
 
-    private void CopyCommunityLink_Click(object sender, RoutedEventArgs e)
+    private bool ConfirmRemoval(string root) =>
+        MessageBox.Show(this,
+            "Убрать из игры моды, установленные этим лаунчером начиная с версии 0.4.20?\n\n" +
+            Path.Combine(root, "SCUM", "Mods") +
+            "\n\nФайлы будут перенесены в резервную папку, место на диске не освободится. Старые, сторонние и изменённые моды останутся на месте.",
+            "Удалить моды Black Raven?", MessageBoxButton.YesNo, MessageBoxImage.Question,
+            MessageBoxResult.No) == MessageBoxResult.Yes;
+
+    private async void RemoveMods_Click(object sender, RoutedEventArgs e)
     {
+        if (_operation is not null || ValidateClientRoot(_gameRoot) is not string root) return;
+        if (!_confirmRemoval(root))
+        {
+            ActivityText.Text = "Удаление отменено. Файлы не изменены.";
+            return;
+        }
+
+        await RunOperationAsync("Проверяем установленные моды перед удалением…", async token =>
+        {
+            var removed = await Task.Run(() => PluginInstaller.RemoveManagedAsync(root, token), token);
+            ActivityText.Text = removed == 0
+                ? "Установок с записью лаунчера 0.4.20 или новее не найдено. Файлы не изменены."
+                : $"Убрано из игры: {removed}. Копии сохранены: {PluginInstaller.GetRemovedModsDirectory(root)}";
+        });
+    }
+
+    private static void OpenSteamUri(string uri)
+    {
+        if (!string.Equals(uri, SteamGameUri, StringComparison.Ordinal))
+            throw new InvalidOperationException("Неизвестный адрес запуска Steam.");
+        using var request = Process.Start(new ProcessStartInfo(SteamGameUri) { UseShellExecute = true });
+    }
+
+    private void Play_Click(object sender, RoutedEventArgs e)
+    {
+        if (_operation is not null || ValidateClientRoot(_gameRoot) is not string root) return;
         try
         {
-            Clipboard.SetText(CommunityUrl);
-            if (_operation is null) ActivityText.Text = "Ссылка GitHub скопирована.";
+            var executable = Path.Combine(root, "SCUM", "Binaries", "Win64", "SCUM.exe");
+            var start = new ProcessStartInfo
+            {
+                FileName = executable,
+                WorkingDirectory = Path.GetDirectoryName(executable)!,
+                Arguments = GameArguments,
+                UseShellExecute = false
+            };
+            using var process = Process.Start(start);
+            if (process is null) throw new InvalidOperationException("Не удалось запустить процесс SCUM.");
+            ActivityText.Text = "SCUM запускается с параметрами " + GameArguments + ".";
         }
-        catch (System.Runtime.InteropServices.ExternalException)
+        catch (Exception ex) when (ex is Win32Exception or InvalidOperationException or
+                                      NotSupportedException or IOException or UnauthorizedAccessException or System.Security.SecurityException)
         {
-            if (_operation is null) ActivityText.Text = $"Не удалось скопировать ссылку: {CommunityUrl}";
+            ActivityText.Text = "Не удалось запустить SCUM: " + ShortText(ex.Message, 170);
         }
     }
 

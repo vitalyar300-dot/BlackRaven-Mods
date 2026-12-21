@@ -20,9 +20,18 @@ internal static class Program
     {
         (string Name, Func<Task> Test)[] cases =
         [
+            ("removal parks only recorded verified install intact outside Mods and is idempotent", RemoveKnownAsync),
+            ("removal leaves missing Mods untouched", RemoveNoModsAsync),
+            ("removal skips pre-0.4.20 receipts", PreserveOldReceiptAsync),
+            ("edited, extra, missing or unrecognized receipt files are preserved", RefuseChangedReceiptFilesAsync),
+            ("interrupted removal restores the entire original folder", RestoreRemovalFaultAsync),
+            ("removal cannot race another launcher transaction", RefuseOccupiedLockAsync),
+            ("post-staging cancellation restores the original install", RefuseRemovalCancelledAsync),
             ("empty approved catalog prepares only the automatic Mods directory", PrepareModsWithEmptyCatalogAsync),
             ("paired content-only fixture installs to Mods and preserves other files", AcceptPairedPayloadAsync),
-            ("missing or unrelated signature sidecar is rejected", RejectUnsignedAsync),
+            ("unsigned PAK content installs without a .sig file", AcceptUnsignedAsync),
+            ("GitHub LFS media URLs are validated and accepted", AcceptGitHubMediaAsync),
+            ("orphan signature sidecars are rejected", RejectOrphanSignatureAsync),
             ("unsafe names and platform layout rejected before filesystem access", RejectUnsafeCatalogAsync),
             ("download integrity failure leaves installed version and unrelated files unchanged", RollbackBadDownloadAsync),
             ("failure between commit renames restores original plugin", RestoreAfterCommitFaultAsync),
@@ -47,6 +56,119 @@ internal static class Program
         Console.WriteLine($"{cases.Length - failures}/{cases.Length} passed. No game, real PAK or genuine signature used.");
         return failures == 0 ? 0 : 1;
     }
+
+    private static async Task InstallFixture(Sandbox box)
+    {
+        var data = Fixture(VersionOne);
+        using var c = PluginInstaller.CreateTestHttpClient(new FakeHttp(data));
+        await Install(box,Package(data),c);
+    }
+
+    private static async Task RemoveKnownAsync()
+    {
+        using var box = new Sandbox();
+        await InstallFixture(box);
+        var before=SnapshotPlugin(box);
+        Assert(await PluginInstaller.RemoveManagedAsync(box.InstallSelection) == 1, "Did not remove one managed plugin");
+        Assert(!Directory.Exists(box.Target), "Managed folder retained");
+        var vault=PluginInstaller.GetRemovedModsDirectory(box.InstallSelection);
+        var backup=Path.Combine(Directory.GetDirectories(vault).Single(),Id);
+        Assert(!backup.StartsWith(Path.Combine(box.Game,"Mods"),StringComparison.OrdinalIgnoreCase),"Recovery folder is discoverable by game");
+        var saved=Directory.GetFiles(backup,"*",SearchOption.AllDirectories)
+            .ToDictionary(f=>Path.GetRelativePath(backup,f),f=>Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(f))));
+        Assert(before.OrderBy(x=>x.Key).SequenceEqual(saved.OrderBy(x=>x.Key)),"Recovery copy is incomplete");
+        Assert(await PluginInstaller.RemoveManagedAsync(box.InstallSelection) == 0, "Not idempotent");
+        box.AssertUnrelated();
+    }
+
+    private static async Task RemoveNoModsAsync()
+    {
+        using var box = new Sandbox(createManualPlugin:false);
+        Assert(await PluginInstaller.RemoveManagedAsync(box.InstallSelection) == 0, "Unexpected removal");
+        Assert(!Directory.Exists(Path.Combine(box.Game,"Mods")), "Created Mods during no-op removal");
+        box.AssertUnrelated();
+    }
+
+    private static async Task PreserveOldReceiptAsync()
+    {
+        using var box = new Sandbox();
+        await InstallFixture(box);
+        File.WriteAllText(box.Destination(".blackraven-plugin-install.json"), JsonSerializer.Serialize(new { schemaVersion = 1, id = Id, version = VersionOne }));
+        var original=SnapshotPlugin(box);
+        Assert(await PluginInstaller.RemoveManagedAsync(box.InstallSelection) == 0, "Removed unitemized install");
+        Assert(original.OrderBy(x=>x.Key).SequenceEqual(SnapshotPlugin(box).OrderBy(x=>x.Key)), "Unitemized files changed");
+        box.AssertUnrelated();
+    }
+
+    private static async Task RefuseChangedReceiptFilesAsync()
+    {
+        foreach (var alteration in new[]{"edit","extra","missing","directory","receipt"})
+        {
+            using var box = new Sandbox();
+            await InstallFixture(box);
+            if (alteration=="edit")
+            {
+                var old=File.ReadAllBytes(box.Destination(Pak));
+                old[0]^=1; File.WriteAllBytes(box.Destination(Pak),old);
+            }
+            if (alteration=="extra") File.WriteAllText(box.Destination("user.ini"),"my data");
+            if (alteration=="missing") File.Delete(box.Destination(Sig));
+            if (alteration=="directory") Directory.CreateDirectory(box.Destination("MyEmptyFolder"));
+            if (alteration=="receipt") File.WriteAllText(box.Destination(".blackraven-plugin-install.json"),"{\"schemaVersion\":99}");
+            var before=SnapshotPlugin(box);
+            await ExpectRejectionAsync(()=>PluginInstaller.RemoveManagedAsync(box.InstallSelection),alteration);
+            Assert(before.OrderBy(x=>x.Key).SequenceEqual(SnapshotPlugin(box).OrderBy(x=>x.Key)), "Rejected tree changed: "+alteration);
+            if(alteration=="directory") Assert(Directory.Exists(box.Destination("MyEmptyFolder")),"Extra folder removed");
+            box.AssertUnrelated();
+        }
+    }
+
+    private static async Task RestoreRemovalFaultAsync()
+    {
+        using var box = new Sandbox();
+        await InstallFixture(box);
+        var before=SnapshotPlugin(box); bool reached=false;
+        try
+        {
+            PluginInstaller.AfterRemovalMoveForTests=()=>
+            {
+                reached=!Directory.Exists(box.Target);
+                throw new IOException("fixture removal commit fault");
+            };
+            await ExpectRejectionAsync(()=>PluginInstaller.RemoveManagedAsync(box.InstallSelection),"removal fault");
+        }
+        finally { PluginInstaller.AfterRemovalMoveForTests=null; }
+        Assert(reached && before.OrderBy(x=>x.Key).SequenceEqual(SnapshotPlugin(box).OrderBy(x=>x.Key)),"Failed removal was not rolled back");
+        box.AssertUnrelated();
+    }
+
+    private static async Task RefuseOccupiedLockAsync()
+    {
+        using var box = new Sandbox(); await InstallFixture(box);
+        using var lockStream = new FileStream(Path.Combine(box.Game,".blackraven-plugin-install.lock"), FileMode.Open,FileAccess.ReadWrite,FileShare.None);
+        var before=SnapshotPlugin(box);
+        await ExpectRejectionAsync(()=>PluginInstaller.RemoveManagedAsync(box.InstallSelection),"another launcher owns the install lock");
+        Assert(before.OrderBy(x=>x.Key).SequenceEqual(SnapshotPlugin(box).OrderBy(x=>x.Key)),"Changed locked install");
+        box.AssertUnrelated();
+    }
+
+    private static async Task RefuseRemovalCancelledAsync()
+    {
+        using var box = new Sandbox(); await InstallFixture(box);
+        using var cancel = new CancellationTokenSource();
+        var before=SnapshotPlugin(box);
+        try
+        {
+            PluginInstaller.AfterRemovalMoveForTests=()=>cancel.Cancel();
+            await PluginInstaller.RemoveManagedAsync(box.InstallSelection,cancel.Token);
+            throw new InvalidOperationException("Removal continued after cancellation");
+        }
+        catch(OperationCanceledException) when(cancel.IsCancellationRequested) { }
+        finally { PluginInstaller.AfterRemovalMoveForTests=null; }
+        Assert(before.OrderBy(x=>x.Key).SequenceEqual(SnapshotPlugin(box).OrderBy(x=>x.Key)),"Cancelled removal lost data");
+        box.AssertUnrelated();
+    }
+
 
     private static Payload[] Fixture(string version) =>
     [
@@ -114,10 +236,47 @@ internal static class Program
         box.AssertUnrelated();
     }
 
-    private static Task RejectUnsignedAsync()
+    private static async Task AcceptUnsignedAsync()
     {
         var noSig = Fixture(VersionOne).Where(x => x.Path != Sig).ToArray();
-        RejectCatalog(noSig, "catalog with no signature sidecar");
+        using var box = new Sandbox();
+        using var client = PluginInstaller.CreateTestHttpClient(new FakeHttp(noSig));
+        await Install(box, Package(noSig), client);
+        foreach (var item in noSig)
+            Assert(File.ReadAllBytes(box.Destination(item.Path)).SequenceEqual(item.Bytes), $"Incorrect installed bytes: {item.Path}");
+        Assert(!File.Exists(box.Destination(Sig)), "Unexpected signature appeared");
+        box.AssertUnrelated();
+    }
+
+    private static async Task AcceptGitHubMediaAsync()
+    {
+        using var box = new Sandbox();
+        var files = Fixture(VersionOne).Where(x => x.Path != Sig).ToArray();
+        var package = Package(files);
+        var mediaUrl = "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/plugins/" + Id + "/" + Pak;
+        var changed = package with
+        {
+            Files = package.Files.Select(file => file.Path == Pak ? file with { Url = mediaUrl } : file).ToArray()
+        };
+        var catalogJson = JsonSerializer.Serialize(new
+        {
+            schemaVersion = 1,
+            plugins = new[] { new
+            {
+                id = Id, version = VersionOne,
+                files = changed.Files.Select(f => new { path = f.Path, url = f.Url, sha256 = f.Sha256, size = f.Size })
+            } }
+        });
+        var parsed = PluginInstaller.ValidateCatalog(catalogJson).Single();
+        using var client = PluginInstaller.CreateTestHttpClient(new FakeHttp(files, substituteMedia: true));
+        await Install(box, parsed, client);
+        Assert(File.Exists(box.Destination(Pak)), "LFS PAK not installed");
+        box.AssertUnrelated();
+    }
+
+    private static Task RejectOrphanSignatureAsync()
+    {
+        var noSig = Fixture(VersionOne).Where(x => x.Path != Sig).ToArray();
         RejectCatalog(noSig.Append(new("Content/Paks/WindowsNoEditor/Unrelated.sig", Text("test-sidecar"))).ToArray(),
             "catalog with a signature for a different file");
         return Task.CompletedTask;
@@ -266,9 +425,12 @@ internal static class Program
         if (!condition) throw new InvalidOperationException(message);
     }
 
-    private sealed class FakeHttp(IEnumerable<Payload> source, Action? onRequest = null) : HttpMessageHandler
+    private sealed class FakeHttp(IEnumerable<Payload> source, Action? onRequest = null, bool substituteMedia = false) : HttpMessageHandler
     {
-        private readonly Dictionary<string, byte[]> _files = source.ToDictionary(p => Url(p.Path), p => p.Bytes);
+        private readonly Dictionary<string, byte[]> _files = source.ToDictionary(p =>
+            substituteMedia && p.Path == Pak
+                ? "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/plugins/" + Id + "/" + p.Path
+                : Url(p.Path), p => p.Bytes);
         internal System.Collections.Concurrent.ConcurrentBag<string> Requested { get; } = new();
 
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)

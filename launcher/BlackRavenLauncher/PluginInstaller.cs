@@ -15,7 +15,7 @@ namespace BlackRavenLauncher;
 public sealed record PluginFile(string Path, string Url, string Sha256, long Size);
 public sealed record PluginPackage(string Id, string Version, IReadOnlyList<PluginFile> Files);
 
-/// <summary>Installs verified, already-signed content bundles. Does not launch SCUM or alter game protections.</summary>
+/// <summary>Installs content bundles with SHA-256 integrity verification; signatures are optional.</summary>
 public static class PluginInstaller
 {
     private const string Repo = "vitalyar300-dot/BlackRaven-Mods";
@@ -115,7 +115,7 @@ public static class PluginInstaller
         {
             Members(item, "id", "version", "files");
             var list = item.GetProperty("files");
-            if (list.ValueKind != JsonValueKind.Array || list.GetArrayLength() is < 5 or > 128)
+            if (list.ValueKind != JsonValueKind.Array || list.GetArrayLength() is < 4 or > 128)
                 throw Invalid("Недопустимый список файлов пакета.");
             var files = new List<PluginFile>();
             foreach (var entry in list.EnumerateArray())
@@ -139,7 +139,7 @@ public static class PluginInstaller
             package.Version is null || !VersionPattern.IsMatch(package.Version) || package.Files is null)
             throw Invalid("Недопустимое имя или версия плагина.");
         var files = package.Files.ToArray();
-        if (files.Length is < 5 or > 128) throw Invalid($"Недопустимый список файлов {package.Id}.");
+        if (files.Length is < 4 or > 128) throw Invalid($"Недопустимый список файлов {package.Id}.");
         var paths = new HashSet<string>(FileNames);
         string? sourceRef = null;
         long total = 0;
@@ -164,9 +164,6 @@ public static class PluginInstaller
                 throw Invalid($"Отсутствует обязательный файл: {required}");
         var paks = files.Where(f => Path.GetExtension(f.Path).Equals(".pak", StringComparison.OrdinalIgnoreCase)).ToArray();
         if (paks.Length == 0) throw Invalid("В пакете не найден ни один PAK.");
-        foreach (var pak in paks)
-            if (!paths.Contains(ChangeExtension(pak.Path, ".sig")))
-                throw Invalid($"Отсутствует обязательная подпись для {pak.Path}. Установка отменена.");
         foreach (var file in files)
         {
             var ext = Path.GetExtension(file.Path).ToLowerInvariant();
@@ -222,7 +219,7 @@ public static class PluginInstaller
         try
         {
             token.ThrowIfCancellationRequested();
-            CheckExistingPlugin(live, package.Id);
+            await Task.Run(() => CheckExistingPlugin(live, package.Id, token), token).ConfigureAwait(false);
             EnsureDirectory(work);
             EnsureDirectory(staged);
             var index = 0;
@@ -237,7 +234,7 @@ public static class PluginInstaller
             token.ThrowIfCancellationRequested();
             EnsureGameClosed();
             RequireDirectory(mods);
-            if (CheckExistingPlugin(live, package.Id))
+            if (await Task.Run(() => CheckExistingPlugin(live, package.Id, token), token).ConfigureAwait(false))
             {
                 // Both renames stay on the same volume; the prior version is kept until
                 // the complete replacement tree is in place. Never delete on the failure path.
@@ -347,24 +344,177 @@ public static class PluginInstaller
         return new FileStream(path, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None, 1, FileOptions.None);
     }
 
-    private static bool CheckExistingPlugin(string live, string id)
+    // Schema 1 only identified a directory; it cannot prove which files the launcher owns.
+    private static PluginPackage? ReadReceipt(string directory, string id)
     {
-        var attributes = GetAttributesOrNull(live);
-        if (attributes is null) return false;
-        RequireDirectory(live);
-        var marker = LocalPath(live, ManagedFile);
-        var descriptor = LocalPath(live, id + ".uplugin");
-        if (!IsRegularFile(marker) || !IsRegularFile(descriptor) || new FileInfo(marker).Length > MaxTextBytes)
-            throw Invalid($"Плагин {id} установлен не этим установщиком. Существующая папка не изменена.");
-        using var record = JsonDocument.Parse(File.ReadAllBytes(marker), new JsonDocumentOptions { MaxDepth = 8 });
-        var root = record.RootElement;
-        Members(root, "schemaVersion", "id", "version");
-        if (root.GetProperty("schemaVersion").ValueKind != JsonValueKind.Number || !root.GetProperty("schemaVersion").TryGetInt32(out var version) || version != 1 ||
-            !RequiredString(root, "id").Equals(id, StringComparison.Ordinal))
-            throw Invalid("На месте установки обнаружена другая папка. Она не изменена.");
-        ValidateTree(live);
+        RequireDirectory(directory);
+        var marker = LocalPath(directory, ManagedFile);
+        if (!IsRegularFile(marker)) return null;
+        if (new FileInfo(marker).Length > MaxManifestBytes) throw Invalid($"Слишком большой журнал установки: {id}.");
+        using var record = JsonDocument.Parse(File.ReadAllBytes(marker), new JsonDocumentOptions { MaxDepth = 10 });
+        var r = record.RootElement;
+        if (r.ValueKind != JsonValueKind.Object || !r.TryGetProperty("schemaVersion", out var sv) ||
+            sv.ValueKind != JsonValueKind.Number || !sv.TryGetInt32(out int schema))
+            throw Invalid($"Некорректный журнал установки {id}.");
+        if (schema == 1)
+        {
+            Members(r, "schemaVersion", "id", "version");
+            if (RequiredString(r,"id") != id) throw Invalid($"Журнал не соответствует папке {id}.");
+            return null;
+        }
+        if (schema != 2) throw Invalid($"Неизвестный формат журнала установки {id}.");
+        Members(r, "schemaVersion", "id", "version", "files");
+        if (RequiredString(r,"id") != id) throw Invalid($"Журнал не соответствует папке {id}.");
+        var data = r.GetProperty("files");
+        if (data.ValueKind != JsonValueKind.Array || data.GetArrayLength() is < 4 or > 128)
+            throw Invalid($"Некорректный список файлов {id}.");
+        var entries = new List<PluginFile>();
+        foreach (var f in data.EnumerateArray())
+        {
+            Members(f,"path","url","sha256","size");
+            var size = f.GetProperty("size");
+            if (size.ValueKind != JsonValueKind.Number || !size.TryGetInt64(out var length))
+                throw Invalid($"Некорректный размер в журнале {id}.");
+            entries.Add(new(RequiredString(f,"path"),RequiredString(f,"url"),RequiredString(f,"sha256"),length));
+        }
+        return CheckPackage(new(id, RequiredString(r,"version"), entries));
+    }
+
+    private static HashSet<string> ReceiptDirectories(PluginPackage package)
+    {
+        var dirs = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var f in package.Files)
+            for (var rel = f.Path; rel.LastIndexOf('/') is int pos && pos >= 0;)
+            {
+                rel = rel[..pos]; dirs.Add(rel);
+            }
+        return dirs;
+    }
+
+    private static void VerifyReceipt(string root, PluginPackage p, CancellationToken token)
+    {
+        var expected = p.Files.ToDictionary(f => f.Path, StringComparer.Ordinal);
+        var dirs = ReceiptDirectories(p);
+        var entries = new Stack<string>();
+        entries.Push(root);
+        while (entries.TryPop(out var dir))
+        {
+            RequireDirectory(dir);
+            foreach (var entry in Directory.EnumerateFileSystemEntries(dir))
+            {
+                token.ThrowIfCancellationRequested();
+                var rel = Path.GetRelativePath(root,entry).Replace(Path.DirectorySeparatorChar,'/');
+                var attrs = File.GetAttributes(entry);
+                if ((attrs & FileAttributes.ReparsePoint) != 0)
+                    throw Invalid($"В папке {p.Id} есть ссылка: {rel}. Изменения отменены.");
+                if ((attrs & FileAttributes.Directory) != 0)
+                {
+                    if (!dirs.Remove(rel)) throw Invalid($"В папке {p.Id} есть своя папка: {rel}. Изменения отменены.");
+                    entries.Push(entry); continue;
+                }
+                if (rel == ManagedFile) continue;
+                if (!expected.Remove(rel, out var f)) throw Invalid($"В папке {p.Id} есть свой файл: {rel}. Изменения отменены.");
+                using var input = new FileStream(entry, FileMode.Open, FileAccess.Read, FileShare.Read, 65536, FileOptions.SequentialScan);
+                if (input.Length != f.Size || !string.Equals(Convert.ToHexString(SHA256.HashData(input)),f.Sha256,StringComparison.OrdinalIgnoreCase))
+                    throw Invalid($"Файл {p.Id}/{rel} изменён. Изменения отменены.");
+            }
+        }
+        if (expected.Count != 0 || dirs.Count != 0) throw Invalid($"В папке {p.Id} не хватает файлов установки. Изменения отменены.");
+    }
+
+    private static bool CheckExistingPlugin(string live, string id, CancellationToken token)
+    {
+        if (GetAttributesOrNull(live) is null) return false;
+        var receipt = ReadReceipt(live,id) ?? throw Invalid($"Для {id} нет полного журнала установки. Существующая папка не изменена.");
+        VerifyReceipt(live,receipt,token);
         return true;
     }
+
+    /// <summary>Remove only complete, unmodified installs that have an itemized ownership receipt. No network.</summary>
+    public static Task<int> RemoveManagedAsync(string gameRoot, CancellationToken token = default)
+        => Task.Run(() => RemoveManaged(gameRoot, token), token);
+
+    public static string GetRemovedModsDirectory(string gameRoot) => LocalPath(CheckGameRoot(gameRoot), ".blackraven-removed");
+
+    private static int RemoveManaged(string gameRoot, CancellationToken token)
+    {
+        var inner = CheckGameRoot(gameRoot);
+        var mods = LocalPath(inner,"Mods");
+        EnsureGameClosed(); token.ThrowIfCancellationRequested();
+        if (GetAttributesOrNull(mods) is null) return 0;
+        RequireDirectory(mods);
+        using var installLock = OpenInstallLock(inner);
+        var managed = new List<PluginPackage>();
+        foreach (var entry in Directory.EnumerateFileSystemEntries(mods))
+        {
+            token.ThrowIfCancellationRequested();
+            var a = File.GetAttributes(entry);
+            if ((a & (FileAttributes.Directory | FileAttributes.ReparsePoint)) != FileAttributes.Directory) continue;
+            var id = Path.GetFileName(entry);
+            if (!IdPattern.IsMatch(id) || IsDevice(id)) continue;
+            var p = ReadReceipt(entry,id);
+            if (p is null) continue;
+            VerifyReceipt(entry,p,token);
+            managed.Add(p);
+        }
+        if (managed.Count == 0) return 0;
+        var vault = LocalPath(inner,".blackraven-removed");
+        var freshVault = GetAttributesOrNull(vault) is null;
+        EnsureDirectory(vault);
+        if (freshVault && OperatingSystem.IsWindows())
+            File.SetAttributes(vault, File.GetAttributes(vault) | FileAttributes.Hidden);
+        var when = DateTime.Now.ToString("yyyyMMdd-HHmmssfff",System.Globalization.CultureInfo.InvariantCulture);
+        var hold = LocalPath(vault,when + "-" + Guid.NewGuid().ToString("N"));
+        if (GetAttributesOrNull(hold) is not null) throw Invalid("Папка временного хранения уже существует.");
+        EnsureDirectory(hold);
+        var moved = new List<PluginPackage>();
+        try
+        {
+            foreach (var p in managed)
+            {
+                token.ThrowIfCancellationRequested(); EnsureGameClosed(); RequireDirectory(mods); RequireDirectory(hold);
+                var from = LocalPath(mods,p.Id);
+                RequireDirectory(from);
+                Directory.Move(from,LocalPath(hold,p.Id));
+                moved.Add(p);
+            }
+#if PLUGIN_INSTALLER_TESTS
+            AfterRemovalMoveForTests?.Invoke();
+#endif
+            foreach (var p in moved)
+            {
+                var staged = LocalPath(hold,p.Id);
+                var latest = ReadReceipt(staged,p.Id);
+                if (latest is null || latest.Version != p.Version || !latest.Files.SequenceEqual(p.Files))
+                    throw Invalid($"Журнал {p.Id} изменился. Удаление отменено.");
+                VerifyReceipt(staged,p,token);
+            }
+            token.ThrowIfCancellationRequested(); EnsureGameClosed();
+        }
+        catch (Exception ex)
+        {
+            var notRestored = new List<string>();
+            foreach (var p in moved.AsEnumerable().Reverse())
+            {
+                try
+                {
+                    RequireDirectory(mods); RequireDirectory(hold);
+                    Directory.Move(LocalPath(hold,p.Id),LocalPath(mods,p.Id));
+                }
+                catch { notRestored.Add(p.Id); }
+            }
+            if (notRestored.Count != 0) throw new IOException($"Не удалось вернуть {string.Join(", ",notRestored)}. Копии сохранены здесь: {hold}",ex);
+            Directory.Delete(hold,false); throw;
+        }
+
+        // Commit by leaving intact trees outside discovery. Never purge player data.
+        return moved.Count;
+    }
+
+#if PLUGIN_INSTALLER_TESTS
+    internal static Action? AfterRemovalMoveForTests { get; set; }
+#endif
+
 
     private static async Task WriteMarkerAsync(string directory, PluginPackage package, CancellationToken token)
     {
@@ -372,7 +522,7 @@ public static class PluginInstaller
         RequireDirectory(directory);
         await using var output = new FileStream(marker, FileMode.CreateNew, FileAccess.Write, FileShare.None, 4096,
             FileOptions.Asynchronous);
-        await JsonSerializer.SerializeAsync(output, new { schemaVersion = 1, id = package.Id, version = package.Version },
+        await JsonSerializer.SerializeAsync(output, new { schemaVersion = 2, id = package.Id, version = package.Version, files = package.Files.Select(f => new { path = f.Path, url = f.Url, sha256 = f.Sha256, size = f.Size }) },
             cancellationToken: token).ConfigureAwait(false);
         await output.FlushAsync(token).ConfigureAwait(false);
         output.Flush(flushToDisk: true);
@@ -404,23 +554,31 @@ public static class PluginInstaller
         if (url is null || url.Length > 1024 || url.Any(c => c <= 32 || c >= 127) ||
             url.IndexOfAny(new[] { '%', '\\', '?', '#', '@' }) >= 0 ||
             !Uri.TryCreate(url, UriKind.Absolute, out var uri) || uri.Scheme != Uri.UriSchemeHttps ||
-            !uri.IsDefaultPort || !uri.IdnHost.Equals("raw.githubusercontent.com", StringComparison.OrdinalIgnoreCase) ||
+            !uri.IsDefaultPort ||
+            !(uri.IdnHost.Equals("raw.githubusercontent.com", StringComparison.OrdinalIgnoreCase) ||
+              uri.IdnHost.Equals("media.githubusercontent.com", StringComparison.OrdinalIgnoreCase)) ||
             uri.UserInfo.Length != 0)
             throw Invalid("Разрешены только прямые HTTPS-адреса доверенного каталога.");
         var parts = uri.AbsolutePath.Split('/');
-        if (parts.Length < 5 || !parts[1].Equals(Repo.Split('/')[0], StringComparison.OrdinalIgnoreCase) ||
-            !parts[2].Equals(Repo.Split('/')[1], StringComparison.OrdinalIgnoreCase) ||
-            !RefPattern.IsMatch(parts[3]) || parts[3].EndsWith('.') || parts[3].Contains("..", StringComparison.Ordinal))
+        var media = uri.IdnHost.Equals("media.githubusercontent.com", StringComparison.OrdinalIgnoreCase);
+        var offset = media ? 1 : 0;
+        if (parts.Length < 5 + offset ||
+            (media && !parts[1].Equals("media", StringComparison.Ordinal)) ||
+            !parts[1 + offset].Equals(Repo.Split('/')[0], StringComparison.OrdinalIgnoreCase) ||
+            !parts[2 + offset].Equals(Repo.Split('/')[1], StringComparison.OrdinalIgnoreCase) ||
+            !RefPattern.IsMatch(parts[3 + offset]) || parts[3 + offset].EndsWith('.') ||
+            parts[3 + offset].Contains("..", StringComparison.Ordinal))
             throw Invalid("Неизвестный репозиторий или версия каталога.");
-        var expected = "/" + Repo + "/" + parts[3] + "/" +
+        var prefix = media ? "/media" : "";
+        var expected = prefix + "/" + Repo + "/" + parts[3 + offset] + "/" +
             (id is null ? "plugin-catalog.json" : "files/plugins/" + id + "/" + path);
-        if (!uri.AbsolutePath.Equals(expected, StringComparison.Ordinal) ||
-            !url.Equals("https://raw.githubusercontent.com" + expected, StringComparison.Ordinal))
+        if ((id is null && media) || !uri.AbsolutePath.Equals(expected, StringComparison.Ordinal) ||
+            !url.Equals("https://" + uri.IdnHost + expected, StringComparison.Ordinal))
             throw Invalid("Путь загрузки не соответствует разрешённому файлу пакета.");
         return uri;
     }
 
-    private static string RepositoryRef(Uri uri) => uri.AbsolutePath.Split('/')[3];
+    private static string RepositoryRef(Uri uri) => uri.AbsolutePath.Split('/')[uri.IdnHost.Equals("media.githubusercontent.com", StringComparison.OrdinalIgnoreCase) ? 4 : 3];
 
     private static void CheckResponse(HttpResponseMessage response, Uri expected)
     {
@@ -534,7 +692,7 @@ public static class PluginInstaller
             var processes = Process.GetProcessesByName(name);
             foreach (var process in processes) process.Dispose();
             if (processes.Length != 0)
-                throw new InvalidOperationException("Закройте SCUM перед установкой плагинов.");
+                throw new InvalidOperationException("Закройте SCUM перед изменением установленных модов.");
         }
     }
 
