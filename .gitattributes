@@ -3,3 +3,7 @@ files/**/*.pak filter=lfs diff=lfs merge=lfs -text
 # Historical loose packs are kept for legacy clients, outside installer source archives.
 /files export-ignore
 /manifest.json export-ignore
+
+# Preserve mod metadata byte-for-byte; hashes must match GitHub downloads.
+files/plugins/**/*.ini -text
+files/plugins/**/*.uplugin -text
