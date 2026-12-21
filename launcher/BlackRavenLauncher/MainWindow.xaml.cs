@@ -40,6 +40,24 @@ public partial class MainWindow : Window
     {
         if (_initialized) return;
         _initialized = true;
+        try
+        {
+            if (await LauncherAutoUpdater.CheckAndStartAsync(CancellationToken.None)) return;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or
+                                   HttpRequestException or InvalidDataException or
+                                   InvalidOperationException or OperationCanceledException or
+                                   System.Text.Json.JsonException)
+        {
+            ActivityText.Text = "Не удалось проверить обновление: " + ShortText(ex.Message, 140);
+            try
+            {
+                Directory.CreateDirectory(_settingsDirectory);
+                File.AppendAllText(Path.Combine(_settingsDirectory, "launcher-update.log"),
+                    $"[{DateTimeOffset.Now:O}] Update check failed: {ex}{Environment.NewLine}");
+            }
+            catch (Exception logError) when (logError is IOException or UnauthorizedAccessException) { }
+        }
         await RunOperationAsync("Ищем установленный клиент SCUM…", async token =>
         {
             _gameRoot = await Task.Run(LoadOrDetectRoot, token);
