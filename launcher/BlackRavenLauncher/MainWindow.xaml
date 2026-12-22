@@ -251,6 +251,8 @@
                                            TextWrapping="Wrap" Margin="0,5,0,0"/>
                                 <TextBlock x:Name="GameHintText" Text="Если клиент не найден, укажите папку вручную." TextWrapping="Wrap"
                                            Foreground="{StaticResource BrDust}" FontSize="11" Margin="0,4,0,0"/>
+                                <TextBlock x:Name="InstalledModsText" Text="Установлено модов: 0" Foreground="{StaticResource BrGold}"
+                                           FontSize="12" FontWeight="SemiBold" Margin="0,5,0,0"/>
                             </StackPanel>
                             <Button x:Name="ChooseFolderButton" Grid.Column="2" Style="{StaticResource BrButton}" Content="Выбрать вручную"
                                     Click="ChooseFolder_Click" VerticalAlignment="Center" AutomationProperties.Name="Выбрать папку клиента вручную"/>

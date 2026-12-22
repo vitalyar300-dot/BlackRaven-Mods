@@ -162,12 +162,6 @@ public partial class MainWindow : Window
                 PluginInstaller.EnsureModsDirectory(root);
             }, token);
 
-            if (packages.Count == 0)
-            {
-                ActivityText.Text = "Папка готова, проверенных пакетов пока нет.";
-                return;
-            }
-
             var completed = 0;
             var installing = true;
             PluginPackage? current = null;
@@ -190,7 +184,9 @@ public partial class MainWindow : Window
                     completed++;
                 }
 
-                ActivityText.Text = $"Установлено пакетов: {completed} из {packages.Count}. Игра не запускалась.";
+                var pakProgress = new Progress<string>(message => ActivityText.Text = ShortText(message, 220));
+                var paks = await PakInstaller.SyncAsync(root, pakProgress, token);
+                ActivityText.Text = $"Готово: {completed} плагинов и {paks} PAK. Всего установлено модов: {PakInstaller.CountInstalled(root)}.";
             }
             catch (OperationCanceledException) when (token.IsCancellationRequested)
             {
@@ -277,11 +273,12 @@ public partial class MainWindow : Window
         CancelButton.IsEnabled = busy && _operation?.IsCancellationRequested == false;
         ActivityProgress.Visibility = busy ? Visibility.Visible : Visibility.Collapsed;
         GamePathText.Text = gameFound ? _gameRoot! : "Папка не выбрана";
-        GameHintText.Text = gameFound ? "Пакеты устанавливаются в SCUM/Mods выбранного клиента."
+        InstalledModsText.Text = gameFound ? $"Установлено модов: {PakInstaller.CountInstalled(_gameRoot!)} (PAK + папки Mods)" : "Установлено модов: 0";
+        GameHintText.Text = gameFound ? "Установка в SCUM/Mods и SCUM/Content/Paks/~mods."
             : "Выберите папку установленного клиента SCUM.";
         InstallHintText.Text = !gameFound ? "Сначала укажите папку игры."
             : !_liveCatalog ? "При установке проверим каталог. Закройте SCUM."
-            : "Кнопка подготовит папку Mods и установит все проверенные пакеты.";
+            : "Кнопка установит плагины и проверит PAK-файлы в ~mods.";
     }
 
     private bool ConfirmRemoval(string root) =>

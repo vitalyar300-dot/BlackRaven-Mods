@@ -122,7 +122,7 @@ public static class PluginInstaller
         {
             Members(item, "id", "version", "files");
             var list = item.GetProperty("files");
-            if (list.ValueKind != JsonValueKind.Array || list.GetArrayLength() is < 4 or > 128)
+              if (list.ValueKind != JsonValueKind.Array || list.GetArrayLength() is < 3 or > 128)
                 throw Invalid("Недопустимый список файлов пакета.");
             var files = new List<PluginFile>();
             foreach (var entry in list.EnumerateArray())
@@ -146,7 +146,7 @@ public static class PluginInstaller
             package.Version is null || !VersionPattern.IsMatch(package.Version) || package.Files is null)
             throw Invalid("Недопустимое имя или версия плагина.");
         var files = package.Files.ToArray();
-        if (files.Length is < 4 or > 128) throw Invalid($"Недопустимый список файлов {package.Id}.");
+          if (files.Length is < 3 or > 128) throw Invalid($"Недопустимый список файлов {package.Id}.");
         var paths = new HashSet<string>(FileNames);
         string? sourceRef = null;
         long total = 0;
@@ -166,7 +166,7 @@ public static class PluginInstaller
             total += file.Size;
             if (total > MaxBundleBytes) throw Invalid("Размер плагина превышает предел.");
         }
-        foreach (var required in new[] { package.Id + ".uplugin", "Config/Engine.ini", "Config/Game.ini" })
+          foreach (var required in new[] { package.Id + ".uplugin", "Config/Game.ini" })
             if (!files.Any(f => f.Path.Equals(required, StringComparison.Ordinal)))
                 throw Invalid($"Отсутствует обязательный файл: {required}");
         var paks = files.Where(f => Path.GetExtension(f.Path).Equals(".pak", StringComparison.OrdinalIgnoreCase)).ToArray();
@@ -226,7 +226,7 @@ public static class PluginInstaller
         try
         {
             token.ThrowIfCancellationRequested();
-            await Task.Run(() => CheckExistingPlugin(live, package.Id, token), token).ConfigureAwait(false);
+            await Task.Run(() => CheckExistingPlugin(live, package.Id, token, package), token).ConfigureAwait(false);
             EnsureDirectory(work);
             EnsureDirectory(staged);
             var index = 0;
@@ -241,7 +241,7 @@ public static class PluginInstaller
             token.ThrowIfCancellationRequested();
             EnsureGameClosed();
             RequireDirectory(mods);
-            if (await Task.Run(() => CheckExistingPlugin(live, package.Id, token), token).ConfigureAwait(false))
+            if (await Task.Run(() => CheckExistingPlugin(live, package.Id, token, package), token).ConfigureAwait(false))
             {
                 // Both renames stay on the same volume; the prior version is kept until
                 // the complete replacement tree is in place. Never delete on the failure path.
@@ -373,7 +373,7 @@ public static class PluginInstaller
         Members(r, "schemaVersion", "id", "version", "files");
         if (RequiredString(r,"id") != id) throw Invalid($"Журнал не соответствует папке {id}.");
         var data = r.GetProperty("files");
-        if (data.ValueKind != JsonValueKind.Array || data.GetArrayLength() is < 4 or > 128)
+          if (data.ValueKind != JsonValueKind.Array || data.GetArrayLength() is < 3 or > 128)
             throw Invalid($"Некорректный список файлов {id}.");
         var entries = new List<PluginFile>();
         foreach (var f in data.EnumerateArray())
@@ -429,11 +429,15 @@ public static class PluginInstaller
         if (expected.Count != 0 || dirs.Count != 0) throw Invalid($"В папке {p.Id} не хватает файлов установки. Изменения отменены.");
     }
 
-    private static bool CheckExistingPlugin(string live, string id, CancellationToken token)
+    private static bool CheckExistingPlugin(string live, string id, CancellationToken token, PluginPackage? desired = null)
     {
         if (GetAttributesOrNull(live) is null) return false;
-        var receipt = ReadReceipt(live,id) ?? throw Invalid($"Для {id} нет полного журнала установки. Существующая папка не изменена.");
-        VerifyReceipt(live,receipt,token);
+        var receipt = ReadReceipt(live,id);
+        if (receipt is null && desired is null)
+            throw Invalid($"Для {id} нет полного журнала установки. Существующая папка не изменена.");
+        // Adopt an exact manually installed copy only after verifying every byte and directory.
+        // Any extra or changed file still prevents the launcher from taking ownership.
+        VerifyReceipt(live,receipt ?? desired!,token);
         return true;
     }
 
@@ -697,6 +701,7 @@ public static class PluginInstaller
 
     private static void EnsureGameClosed()
     {
+#if !PLUGIN_INSTALLER_TESTS
         foreach (var name in new[] { "SCUM", "SCUM-Win64-Shipping", "SCUMServer", "SCUMServer-Win64-Shipping" })
         {
             var processes = Process.GetProcessesByName(name);
@@ -704,6 +709,7 @@ public static class PluginInstaller
             if (processes.Length != 0)
                 throw new InvalidOperationException("Закройте SCUM перед изменением установленных модов.");
         }
+#endif
     }
 
     private static void Report(IProgress<string>? progress, string text)

@@ -38,8 +38,10 @@ internal static class Program
             ("download integrity failure leaves installed version and unrelated files unchanged", RollbackBadDownloadAsync),
             ("failure between commit renames restores original plugin", RestoreAfterCommitFaultAsync),
             ("same-ID unmanaged folder is retained unchanged", RefuseUnmanagedAsync),
+            ("identical manual install is adopted without disturbing its contents", AdoptMatchingManualAsync),
             ("cancellation leaves no committed target", LeaveNoTargetOnCancellationAsync),
             ("unconfigured game root rejected without modifying files", RejectWrongRootAsync)
+            ,("combined installed count includes PAK files and plugin folders", CountBothModDirectoriesAsync)
         ];
         var failures = 0;
         foreach (var (name, test) in cases)
@@ -64,6 +66,29 @@ internal static class Program
         var data = Fixture(VersionOne);
         using var c = PluginInstaller.CreateTestHttpClient(new FakeHttp(data));
         await Install(box,Package(data),c);
+    }
+
+    private static Task CountBothModDirectoriesAsync()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "blackraven-count-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var paks = Path.Combine(root, "SCUM", "Content", "Paks", "~mods");
+            var mods = Path.Combine(root, "SCUM", "Mods");
+            Directory.CreateDirectory(paks);
+            Directory.CreateDirectory(Path.Combine(mods, "plavilna"));
+            Directory.CreateDirectory(Path.Combine(mods, "pacodezda"));
+            File.WriteAllText(Path.Combine(paks, "first.pak"), "1");
+            File.WriteAllText(Path.Combine(paks, "second.pak"), "2");
+            File.WriteAllText(Path.Combine(paks, "first.sig"), "signature");
+            File.WriteAllText(Path.Combine(mods, "plavilna", "plavilna.uplugin"), "{}");
+            File.WriteAllText(Path.Combine(mods, "pacodezda", "pacodezda.uplugin"), "{}");
+            Assert(PakInstaller.CountInstalled(root) == 4, "Combined mod count should be 2 PAKs plus 2 plugins");
+            File.Delete(Path.Combine(mods, "pacodezda", "pacodezda.uplugin"));
+            Assert(PakInstaller.CountInstalled(root) == 3, "Folder without .uplugin must not count");
+        }
+        finally { if (Directory.Exists(root)) Directory.Delete(root, true); }
+        return Task.CompletedTask;
     }
 
     private static async Task RemoveKnownAsync()
@@ -389,6 +414,25 @@ internal static class Program
 
         Assert(fake.Requested.Count == 0, "A conflicting unmanaged folder was not recognized before download");
         Assert(before.OrderBy(x => x.Key).SequenceEqual(SnapshotPlugin(box).OrderBy(x => x.Key)), "Manually installed files changed");
+        box.AssertUnrelated();
+    }
+
+    private static async Task AdoptMatchingManualAsync()
+    {
+        using var box = new Sandbox();
+        var data = Fixture(VersionOne);
+        foreach (var file in data)
+        {
+            var destination = box.Destination(file.Path);
+            Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
+            File.WriteAllBytes(destination, file.Bytes);
+        }
+        using var fake = new FakeHttp(data);
+        using var client = PluginInstaller.CreateTestHttpClient(fake);
+        await Install(box, Package(data), client);
+        Assert(File.Exists(box.Destination(".blackraven-plugin-install.json")), "Missing adoption receipt");
+        foreach (var file in data)
+            Assert(File.ReadAllBytes(box.Destination(file.Path)).SequenceEqual(file.Bytes), "Manual file modified on adoption");
         box.AssertUnrelated();
     }
 

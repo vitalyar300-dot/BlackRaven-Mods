@@ -1,0 +1,21 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "pacodezda",
+	"Description": "SCUM mod",
+	"Category": "Mods",
+	"CreatedBy": "Geom",
+	"CreatedByURL": "",
+	"DocsURL": "",
+	"MarketplaceURL": "",
+	"SupportURL": "",
+	"EnabledByDefault": true,
+	"CanContainContent": true,
+	"IsBetaVersion": false,
+	"IsExperimentalVersion": false,
+	"Installed": false,
+	"MadeWithEditor": "1.0.3",
+	"MadeForGameBuild": "1.3.6.4",
+	"PackagedOn": "2026-12-22"
+}

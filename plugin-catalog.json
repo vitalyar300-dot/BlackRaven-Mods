@@ -36,6 +36,30 @@
                                           "size":  477
                                       }
                                   ]
+                    },
+                    {
+                        "id":  "pacodezda",
+                        "version":  "2026.12.22",
+                        "files":  [
+                                      {
+                                          "path":  "pacodezda.uplugin",
+                                          "url":  "https://raw.githubusercontent.com/vitalyar300-dot/BlackRaven-Mods/main/files/plugins/pacodezda/pacodezda.uplugin",
+                                          "sha256":  "2545386FC13D28811D148AFBCC53F1FD804D15F6F0F82F5CC6B5545C354FDB43",
+                                          "size":  482
+                                      },
+                                      {
+                                          "path":  "Config/Game.ini",
+                                          "url":  "https://raw.githubusercontent.com/vitalyar300-dot/BlackRaven-Mods/main/files/plugins/pacodezda/Config/Game.ini",
+                                          "sha256":  "511794DC08585B5B4882BB4956818340D5F8AEA1B06FA6C15A91A3FF49BD87F6",
+                                          "size":  1032
+                                      },
+                                      {
+                                          "path":  "Content/Paks/WindowsNoEditor/pacodezda.pak",
+                                          "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/plugins/pacodezda/Content/Paks/WindowsNoEditor/pacodezda.pak",
+                                          "sha256":  "4CF998AA5F58223B50F70A99736A9F421C4D9EC0B90B1DA3FFB5ED8BA0C60EAA",
+                                          "size":  79156834
+                                      }
+                                  ]
                     }
                 ]
 }

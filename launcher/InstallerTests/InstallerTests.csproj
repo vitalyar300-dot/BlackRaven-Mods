@@ -8,5 +8,6 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../BlackRavenLauncher/PluginInstaller.cs" Link="PluginInstaller.cs" />
+    <Compile Include="../BlackRavenLauncher/PakInstaller.cs" Link="PakInstaller.cs" />
   </ItemGroup>
 </Project>
