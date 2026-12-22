@@ -32,6 +32,7 @@ internal static class Program
             ("unsigned PAK content installs without a .sig file", AcceptUnsignedAsync),
             ("GitHub LFS media URLs are validated and accepted", AcceptGitHubMediaAsync),
             ("main catalog accepts files pinned to one immutable commit", AcceptPinnedCommitCatalogAsync),
+            ("excluded pacodezda is hidden from catalogs and blocked during direct install", ExcludeOutfitPluginAsync),
             ("main catalog rejects mutable or inconsistent plugin refs", RejectUntrustedCatalogRefAsync),
             ("orphan signature sidecars are rejected", RejectOrphanSignatureAsync),
             ("unsafe names and platform layout rejected before filesystem access", RejectUnsafeCatalogAsync),
@@ -299,6 +300,35 @@ internal static class Program
         await Install(box, parsed, client);
         Assert(File.Exists(box.Destination(Pak)), "LFS PAK not installed");
         box.AssertUnrelated();
+    }
+
+    private static async Task ExcludeOutfitPluginAsync()
+    {
+        var files = Fixture(VersionOne).Where(x => x.Path != Sig).ToArray();
+        var ordinary = Package(files);
+        var outfit = new PluginPackage("pacodezda", VersionOne,
+            ordinary.Files.Select(f => f with
+            {
+                Path = f.Path.Replace(Id, "pacodezda", StringComparison.Ordinal),
+                Url = f.Url.Replace(Id, "pacodezda", StringComparison.Ordinal)
+            }).ToArray());
+        var catalog = JsonSerializer.Serialize(new
+        {
+            schemaVersion = 1,
+            plugins = new[] { ordinary, outfit }.Select(p => new
+            {
+                id = p.Id, version = p.Version,
+                files = p.Files.Select(f => new { path = f.Path, url = f.Url, sha256 = f.Sha256, size = f.Size })
+            })
+        });
+        var accepted = PluginInstaller.ValidateCatalog(catalog);
+        Assert(accepted.Count == 1 && accepted[0].Id == Id, "Outfit plugin was exposed in catalog");
+        using var box = new Sandbox();
+        using var client = PluginInstaller.CreateTestHttpClient(new FakeHttp(files));
+        await ExpectRejectionAsync(
+            () => PluginInstaller.InstallAsync(box.InstallSelection, outfit, client, null, CancellationToken.None),
+            "excluded plugin direct install");
+        Assert(!Directory.Exists(Path.Combine(box.Game, "Mods", "pacodezda")), "Excluded plugin folder created");
     }
 
     private static async Task AcceptPinnedCommitCatalogAsync()

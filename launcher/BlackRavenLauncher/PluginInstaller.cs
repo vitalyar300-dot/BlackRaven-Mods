@@ -19,6 +19,7 @@ public sealed record PluginPackage(string Id, string Version, IReadOnlyList<Plug
 public static class PluginInstaller
 {
     private const string Repo = "vitalyar300-dot/BlackRaven-Mods";
+    private const string ExcludedPlugin = "pacodezda";
     private const string Platform = "Content/Paks/WindowsNoEditor/";
     private const string ManagedFile = ".blackraven-plugin-install.json";
     private const int MaxManifestBytes = 512 * 1024;
@@ -134,6 +135,8 @@ public static class PluginInstaller
                     RequiredString(entry, "sha256"), length));
             }
             var package = CheckPackage(new PluginPackage(RequiredString(item, "id"), RequiredString(item, "version"), files));
+            // This outfit plugin is intentionally excluded from BLACK RAVEN distribution.
+            if (package.Id.Equals(ExcludedPlugin, StringComparison.OrdinalIgnoreCase)) continue;
             if (!ids.Add(package.Id)) throw Invalid("Повторный идентификатор плагина.");
             packages.Add(package);
         }
@@ -210,6 +213,9 @@ public static class PluginInstaller
         IProgress<string>? progress, CancellationToken token)
     {
         CheckClient(http);
+        ArgumentNullException.ThrowIfNull(package);
+        if (package.Id.Equals(ExcludedPlugin, StringComparison.OrdinalIgnoreCase))
+            throw Invalid("Установка pacodezda через BLACK RAVEN отключена.");
         package = CheckPackage(package);
         var inner = CheckGameRoot(scumGameDirectory);
         var mods = LocalPath(inner, "Mods");
