@@ -2,7 +2,6 @@ using System.Diagnostics;
 using System.IO;
 using System.Net.Http;
 using System.Security.Cryptography;
-using System.Text;
 using System.Text.Json;
 using System.Windows;
 
@@ -118,94 +117,17 @@ internal static class LauncherAutoUpdater
     private static void StartReplacement(string stagedFile)
     {
         var target = Environment.ProcessPath ?? throw new InvalidOperationException("Неизвестен путь лаунчера.");
-        var log = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "BlackRavenLauncher", "launcher-update.log");
-        var desktop = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
-        var targetVersion = FileVersionInfo.GetVersionInfo(stagedFile).FileVersion ?? "0.0.0.0";
-        var script = @"
-$ErrorActionPreference = 'Stop'
-$target = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('__TARGET__'))
-$download = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('__DOWNLOAD__'))
-$log = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('__LOG__'))
-$desktop = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('__DESKTOP__'))
-$parentPid = __PID__
-$backup = $target + '.br-backup-' + (Get-Date -Format 'yyyyMMddHHmmss')
-function Log([string]$message) { try { Add-Content -LiteralPath $log -Value ('[' + (Get-Date -Format o) + '] ' + $message) -Encoding UTF8 } catch {} }
-try {
-    Log ('Updater started for ' + $target)
-    try { Wait-Process -Id $parentPid -Timeout 120 -ErrorAction Stop } catch {}
-    if (Get-Process -Id $parentPid -ErrorAction SilentlyContinue) { throw 'Старый лаунчер не закрылся.' }
-    if (-not (Test-Path -LiteralPath $download -PathType Leaf)) { throw 'Скачанный EXE не найден.' }
-    Move-Item -LiteralPath $target -Destination $backup -ErrorAction Stop
-    try {
-        Move-Item -LiteralPath $download -Destination $target -ErrorAction Stop
-        $process = Start-Process -FilePath $target -PassThru -ErrorAction Stop
-        if ($null -eq $process) { throw 'Новая версия не запущена.' }
-        Start-Sleep -Seconds 2
-        $process.Refresh()
-        if ($process.HasExited) { throw 'Новая версия закрылась сразу после запуска.' }
-        $installedVersion = [Diagnostics.FileVersionInfo]::GetVersionInfo($target).FileVersion
-        Log ('Installed EXE version=' + $installedVersion)
-        $expectedVersion = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('__EXPECTED_VERSION__'))
-        if ([version]$installedVersion -ne [version]$expectedVersion) { throw 'Версия установленного файла не совпала с обновлением.' }
-        Log ('Installed and launched new launcher PID=' + $process.Id)
-        try { Remove-Item -LiteralPath $backup -Force -ErrorAction Stop }
-        catch { Log ('Old executable backup could not be removed: ' + $_.Exception.Message) }
-        # A player may keep an older desktop copy while launching the updater from another folder.
-        # Replace known older desktop copies with the verified release so they work on the next launch.
-        if (Test-Path -LiteralPath $desktop -PathType Container) {
-            foreach ($name in @('BLACK-RAVEN.exe', 'BlackRavenLauncher.exe')) {
-                $candidate = Join-Path $desktop $name
-                if ([string]::Equals($candidate, $target, [StringComparison]::OrdinalIgnoreCase)) { continue }
-                if (-not (Test-Path -LiteralPath $candidate -PathType Leaf)) { continue }
-                try {
-                    $details = [Diagnostics.FileVersionInfo]::GetVersionInfo($candidate)
-                    $version = $null
-                    if ([version]::TryParse($details.FileVersion, [ref]$version) -and $version -lt [version]$installedVersion) {
-                        $candidateBackup = $candidate + '.br-backup'
-                        if (Test-Path -LiteralPath $candidateBackup) { Remove-Item -LiteralPath $candidateBackup -Force -ErrorAction Stop }
-                        Move-Item -LiteralPath $candidate -Destination $candidateBackup -ErrorAction Stop
-                        try {
-                            Copy-Item -LiteralPath $target -Destination $candidate -ErrorAction Stop
-                            $desktopVersion = [Diagnostics.FileVersionInfo]::GetVersionInfo($candidate).FileVersion
-                            if ([version]$desktopVersion -ne [version]$installedVersion) { throw 'Desktop launcher version mismatch.' }
-                            Remove-Item -LiteralPath $candidateBackup -Force -ErrorAction Stop
-                            Log ('Updated desktop launcher ' + $candidate + ' from ' + $version + ' to ' + $desktopVersion)
-                        } catch {
-                            if (Test-Path -LiteralPath $candidate) { Remove-Item -LiteralPath $candidate -Force -ErrorAction SilentlyContinue }
-                            Move-Item -LiteralPath $candidateBackup -Destination $candidate -ErrorAction SilentlyContinue
-                            throw
-                        }
-                    }
-                } catch { Log ('Desktop cleanup skipped ' + $candidate + ': ' + $_.Exception.Message) }
-            }
-        }
-    } catch {
-        Log ('Installation failed, rolling back: ' + $_.Exception.Message)
-        if (Test-Path -LiteralPath $target) { Remove-Item -LiteralPath $target -Force -ErrorAction Stop }
-        Move-Item -LiteralPath $backup -Destination $target -ErrorAction Stop
-        Start-Process -FilePath $target -ErrorAction Stop
-    }
-} catch {
-    Log ('Updater error: ' + $_.Exception.ToString())
-    if (-not (Test-Path -LiteralPath $target) -and (Test-Path -LiteralPath $backup)) {
-        Move-Item -LiteralPath $backup -Destination $target -ErrorAction SilentlyContinue
-    }
-    if (Test-Path -LiteralPath $target) { Start-Process -FilePath $target -ErrorAction SilentlyContinue }
-}";
-        script = script.Replace("__TARGET__", Convert.ToBase64String(Encoding.UTF8.GetBytes(target)))
-            .Replace("__DOWNLOAD__", Convert.ToBase64String(Encoding.UTF8.GetBytes(stagedFile)))
-            .Replace("__LOG__", Convert.ToBase64String(Encoding.UTF8.GetBytes(log)))
-            .Replace("__DESKTOP__", Convert.ToBase64String(Encoding.UTF8.GetBytes(desktop)))
-            .Replace("__EXPECTED_VERSION__", Convert.ToBase64String(Encoding.UTF8.GetBytes(targetVersion)))
-            .Replace("__PID__", Environment.ProcessId.ToString());
-        var encoded = Convert.ToBase64String(Encoding.Unicode.GetBytes(script));
-        var start = new ProcessStartInfo("powershell.exe")
+        var hash = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(stagedFile)));
+        var helper = new ProcessStartInfo(stagedFile)
         {
-            Arguments = "-NoProfile -NonInteractive -ExecutionPolicy Bypass -EncodedCommand " + encoded,
-            UseShellExecute = false, CreateNoWindow = true, WindowStyle = ProcessWindowStyle.Hidden
+            UseShellExecute = true
         };
-        using var helper = Process.Start(start);
-        if (helper is null) throw new InvalidOperationException("Не удалось запустить помощник обновления.");
+        helper.ArgumentList.Add("--apply-update");
+        helper.ArgumentList.Add(Environment.ProcessId.ToString());
+        helper.ArgumentList.Add(target);
+        helper.ArgumentList.Add(stagedFile);
+        helper.ArgumentList.Add(hash);
+        using var process = Process.Start(helper);
+        if (process is null) throw new InvalidOperationException("Не удалось запустить помощник обновления.");
     }
 }
