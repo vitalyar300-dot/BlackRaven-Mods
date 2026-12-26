@@ -36,6 +36,9 @@ internal static class Program
             ("main catalog rejects mutable or inconsistent plugin refs", RejectUntrustedCatalogRefAsync),
             ("orphan signature sidecars are rejected", RejectOrphanSignatureAsync),
             ("unsafe names and platform layout rejected before filesystem access", RejectUnsafeCatalogAsync),
+            ("unchanged plugin makes no download and does not replace live directory", SkipCurrentPluginAsync),
+            ("plugin update downloads only changed files and removes obsolete files", UpdateChangedPluginAsync),
+            ("PAK sync skips current, replaces outdated and installs missing files", UpdateChangedPaksAsync),
             ("download integrity failure leaves installed version and unrelated files unchanged", RollbackBadDownloadAsync),
             ("failure between commit renames restores original plugin", RestoreAfterCommitFaultAsync),
             ("same-ID unmanaged folder is retained unchanged", RefuseUnmanagedAsync),
@@ -377,6 +380,78 @@ internal static class Program
         RejectCatalog(data.Select(x => x with { Path = x.Path.Replace("WindowsNoEditor", "WindowsServer", StringComparison.Ordinal) }).ToArray(),
             "server platform payload in client catalog");
         return Task.CompletedTask;
+    }
+
+    private static async Task SkipCurrentPluginAsync()
+    {
+        using var box = new Sandbox();
+        var data = Fixture(VersionOne);
+        using var first = PluginInstaller.CreateTestHttpClient(new FakeHttp(data));
+        var installed = await PluginInstaller.InstallAsync(box.InstallSelection, Package(data), first, null, default);
+        Assert(installed == PluginSyncResult.Installed, "Initial result should be installed");
+        var before = SnapshotPlugin(box);
+        using var fake = new FakeHttp(Array.Empty<Payload>());
+        using var client = PluginInstaller.CreateTestHttpClient(fake);
+        var result = await PluginInstaller.InstallAsync(box.InstallSelection, Package(data), client, null, default);
+        Assert(result == PluginSyncResult.Current && fake.Requested.IsEmpty, "Current plugin was downloaded again");
+        Assert(before.OrderBy(x => x.Key).SequenceEqual(SnapshotPlugin(box).OrderBy(x => x.Key)), "Current tree was changed");
+        box.AssertUnrelated();
+    }
+
+    private static async Task UpdateChangedPluginAsync()
+    {
+        using var box = new Sandbox();
+        var initial = Fixture(VersionOne);
+        using (var first = PluginInstaller.CreateTestHttpClient(new FakeHttp(initial)))
+            await Install(box, Package(initial), first);
+        var next = Fixture(VersionTwo).Where(f => f.Path != Sig).ToArray();
+        using var fake = new FakeHttp(next.Where(f => f.Path == Pak || f.Path.EndsWith(".uplugin")));
+        using var client = PluginInstaller.CreateTestHttpClient(fake);
+        var result = await PluginInstaller.InstallAsync(box.InstallSelection, Package(next, VersionTwo), client, null, default);
+        Assert(result == PluginSyncResult.Updated, "Expected updated result");
+        Assert(fake.Requested.Count == 2 && fake.Requested.Contains(Url(Pak)) &&
+            fake.Requested.Contains(Url(Id + ".uplugin")), "Unexpected network requests");
+        foreach (var item in next)
+            Assert(File.ReadAllBytes(box.Destination(item.Path)).SequenceEqual(item.Bytes), "Updated file mismatch");
+        Assert(!File.Exists(box.Destination(Sig)), "Obsolete file remains in old plugin");
+        box.AssertUnrelated();
+    }
+
+    private static async Task UpdateChangedPaksAsync()
+    {
+        using var box = new Sandbox();
+        const string prefix = "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/main/files/blackraven-pve-client/";
+        const string manifest = "https://raw.githubusercontent.com/vitalyar300-dot/BlackRaven-Mods/main/manifest.json";
+        var files = new[] { new Payload("current.pak", Text("current")), new Payload("old.pak", Text("new bytes")), new Payload("missing.pak", Text("new file")) };
+        var target = Path.Combine(box.Game, "Content", "Paks", "~mods");
+        File.WriteAllBytes(Path.Combine(target, files[0].Path), files[0].Bytes);
+        File.WriteAllBytes(Path.Combine(target, files[1].Path), Text("old bytes"));
+        var catalog = JsonSerializer.Serialize(new { schemaVersion = 1, mods = new[] { new {
+            id = "blackraven-pve-client", files = files.Select(f => new {
+                name = f.Path, url = prefix + f.Path, sha256 = Convert.ToHexString(SHA256.HashData(f.Bytes)), size = f.Bytes.LongLength
+            }) } } });
+        using var handler = new PakFixtureHttp(new Dictionary<string, byte[]> {
+            [manifest] = Text(catalog), [prefix + files[1].Path] = files[1].Bytes, [prefix + files[2].Path] = files[2].Bytes });
+        using var client = new HttpClient(handler);
+        var result = await PakInstaller.SyncAsync(box.InstallSelection, null, default, client);
+        Assert(result.Installed == 1 && result.Updated == 1 && result.Current == 1, "Incorrect PAK sync counts");
+        Assert(handler.Requested.Count == 3 && !handler.Requested.Contains(prefix + files[0].Path), "Current PAK was fetched");
+        foreach (var f in files) Assert(File.ReadAllBytes(Path.Combine(target, f.Path)).SequenceEqual(f.Bytes), "Incorrect PAK bytes");
+        box.AssertUnrelated();
+    }
+
+    private sealed class PakFixtureHttp(Dictionary<string, byte[]> responses) : HttpMessageHandler
+    {
+        internal List<string> Requested { get; } = new();
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token)
+        {
+            token.ThrowIfCancellationRequested();
+            var url = request.RequestUri!.AbsoluteUri;
+            Requested.Add(url);
+            if (!responses.TryGetValue(url, out var bytes)) throw new HttpRequestException("Unexpected PAK request: " + url);
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) {
+                RequestMessage = request, Content = new ByteArrayContent(bytes) });
+        }
     }
 
     private static async Task RollbackBadDownloadAsync()

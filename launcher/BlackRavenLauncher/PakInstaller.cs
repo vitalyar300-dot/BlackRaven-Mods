@@ -19,16 +19,22 @@ internal static class PakInstaller
 
     private sealed record PakFile(string Name, string Url, string Sha256, long Size);
 
-    internal static async Task<int> SyncAsync(string gameRoot, IProgress<string>? progress, CancellationToken token)
+    internal sealed record SyncResult(int Installed, int Updated, int Current);
+
+    internal static async Task<SyncResult> SyncAsync(string gameRoot, IProgress<string>? progress, CancellationToken token, HttpClient? testHttp = null)
     {
+        var http = testHttp ?? Http;
         // The existing installer validates that this is a local SCUM client and the game is closed.
         PluginInstaller.EnsureModsDirectory(gameRoot);
         var target = Path.Combine(gameRoot, "SCUM", "Content", "Paks", "~mods");
         CheckPaksDirectory(target);
-        var entries = await GetManifestAsync(token);
+        var entries = await GetManifestAsync(http, token);
         Directory.CreateDirectory(target);
         CheckPaksDirectory(target);
         var verified = 0;
+        var installed = 0;
+        var updated = 0;
+        var current = 0;
         foreach (var file in entries)
         {
             token.ThrowIfCancellationRequested();
@@ -38,7 +44,8 @@ internal static class PakInstaller
             if (File.Exists(destination) && await MatchesAsync(destination, file, token))
             {
                 verified++;
-                progress?.Report($"PAK: {verified}/{entries.Count} проверено · {file.Name}");
+                current++;
+                progress?.Report($"PAK: {verified}/{entries.Count} уже актуален · {file.Name}");
                 continue;
             }
             progress?.Report($"PAK: загружаем {file.Name} ({verified + 1}/{entries.Count})");
@@ -49,7 +56,7 @@ internal static class PakInstaller
                 request.Headers.UserAgent.ParseAdd("BLACK-RAVEN-PVE/0.4.22");
                 using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token);
                 timeout.CancelAfter(TimeSpan.FromMinutes(20));
-                using var response = await Http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, timeout.Token);
+                using var response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, timeout.Token);
                 if (response.StatusCode != HttpStatusCode.OK || response.RequestMessage?.RequestUri?.AbsoluteUri != file.Url)
                     throw new InvalidDataException("GitHub не вернул ожидаемый PAK: " + file.Name);
                 if (response.Content.Headers.ContentLength is long length && length != file.Size)
@@ -78,21 +85,28 @@ internal static class PakInstaller
                         throw new InvalidDataException("SHA-256 PAK не совпала: " + file.Name);
                 }
                 token.ThrowIfCancellationRequested();
+                PluginInstaller.EnsureModsDirectory(gameRoot);
                 CheckPaksDirectory(target);
                 // Preserve previous bytes if the destination must be replaced.
                 if (File.Exists(destination))
                 {
                     var backup = Path.Combine(target, ".blackraven-" + Guid.NewGuid().ToString("N") + ".bak");
+                    if (IsLink(destination)) throw new InvalidDataException("PAK является ссылкой: " + file.Name);
                     File.Replace(staging, destination, backup);
+                    updated++;
                     try { File.Delete(backup); } catch (IOException) { }
                 }
-                else File.Move(staging, destination);
+                else
+                {
+                    File.Move(staging, destination);
+                    installed++;
+                }
                 verified++;
                 progress?.Report($"PAK: установлено {verified}/{entries.Count} · {file.Name}");
             }
             finally { if (File.Exists(staging)) File.Delete(staging); }
         }
-        return verified;
+        return new SyncResult(installed, updated, current);
     }
 
     internal static int CountInstalled(string gameRoot)
@@ -128,11 +142,11 @@ internal static class PakInstaller
         return Convert.ToHexString(await SHA256.HashDataAsync(input, token)).Equals(file.Sha256, StringComparison.OrdinalIgnoreCase);
     }
 
-    private static async Task<IReadOnlyList<PakFile>> GetManifestAsync(CancellationToken token)
+    private static async Task<IReadOnlyList<PakFile>> GetManifestAsync(HttpClient http, CancellationToken token)
     {
         using var request = new HttpRequestMessage(HttpMethod.Get, ManifestUrl);
         request.Headers.UserAgent.ParseAdd("BLACK-RAVEN-PVE/0.4.22");
-        using var response = await Http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, token);
+        using var response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, token);
         if (response.StatusCode != HttpStatusCode.OK || response.RequestMessage?.RequestUri?.AbsoluteUri != ManifestUrl)
             throw new InvalidDataException("Невозможно получить проверенный каталог PAK.");
         if (response.Content.Headers.ContentLength > 512 * 1024) throw new InvalidDataException("Каталог PAK слишком велик.");

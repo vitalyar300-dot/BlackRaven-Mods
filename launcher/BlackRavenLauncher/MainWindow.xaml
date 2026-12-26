@@ -224,6 +224,10 @@
                                             <TextBlock Text="Установить моды" Foreground="#17160F" FontSize="15" FontWeight="Bold"/>
                                         </StackPanel>
                                     </Button>
+                                    <Button x:Name="UpdateModsButton" Style="{StaticResource BrButton}" Content="Обновить"
+                                            MinHeight="47" Padding="12,8" Margin="4,0,0,0" IsEnabled="False"
+                                            Click="UpdateMods_Click" AutomationProperties.Name="Обновить моды"
+                                            ToolTip="Проверить и заменить устаревшие моды; актуальные файлы не скачиваются"/>
                                     <Button x:Name="PlayButton" Style="{StaticResource BrButton}" Content="Играть"
                                             MinHeight="47" MinWidth="86" Padding="16,8" Margin="4,0,0,0" IsEnabled="False"
                                             Click="Play_Click" AutomationProperties.Name="Играть"
@@ -274,7 +278,7 @@
                                                TextWrapping="Wrap" Margin="0,5,0,0"/>
                                 </StackPanel>
                                 <Button x:Name="RefreshButton" Grid.Column="2" Style="{StaticResource BrButton}"
-                                        Content="Обновить" Click="RefreshCatalog_Click" VerticalAlignment="Center"
+                                        Content="Обновить каталог" Click="RefreshCatalog_Click" VerticalAlignment="Center"
                                         AutomationProperties.Name="Обновить каталог"/>
                             </Grid>
                             <ItemsControl x:Name="PackageList" Visibility="Collapsed" Focusable="False"

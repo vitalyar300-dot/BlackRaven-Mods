@@ -14,6 +14,7 @@ namespace BlackRavenLauncher;
 
 public sealed record PluginFile(string Path, string Url, string Sha256, long Size);
 public sealed record PluginPackage(string Id, string Version, IReadOnlyList<PluginFile> Files);
+public enum PluginSyncResult { Installed, Updated, Current }
 
 /// <summary>Installs content bundles with SHA-256 integrity verification; signatures are optional.</summary>
 public static class PluginInstaller
@@ -209,7 +210,7 @@ public static class PluginInstaller
         return inner;
     }
 
-    public static async Task InstallAsync(string scumGameDirectory, PluginPackage package, HttpClient http,
+    public static async Task<PluginSyncResult> InstallAsync(string scumGameDirectory, PluginPackage package, HttpClient http,
         IProgress<string>? progress, CancellationToken token)
     {
         CheckClient(http);
@@ -232,18 +233,48 @@ public static class PluginInstaller
         try
         {
             token.ThrowIfCancellationRequested();
-            await Task.Run(() => CheckExistingPlugin(live, package.Id, token, package), token).ConfigureAwait(false);
+            var existing = await Task.Run(() => CheckExistingPlugin(live, package.Id, token, package), token).ConfigureAwait(false);
+            // The old receipt was verified against the actual tree before it can be reused.
+            var receipt = existing ? ReadReceipt(live, package.Id) : null;
+            var reusable = (receipt ?? (existing ? package : null))?.Files.ToDictionary(f => f.Path, StringComparer.Ordinal);
+            if (receipt is not null && receipt.Version == package.Version &&
+                receipt.Files.Count == package.Files.Count &&
+                package.Files.All(f => reusable!.TryGetValue(f.Path, out var old) && SameContent(old, f)))
+            {
+                Report(progress, $"{package.Id}: уже актуален");
+                return PluginSyncResult.Current;
+            }
             EnsureDirectory(work);
             EnsureDirectory(staged);
             var index = 0;
             foreach (var file in package.Files)
             {
-                Report(progress, $"{package.Id}: {++index}/{package.Files.Count} {file.Path}");
-                await DownloadFileAsync(staged, package.Id, file, http, token).ConfigureAwait(false);
+                token.ThrowIfCancellationRequested();
+                ++index;
+                if (reusable is not null && reusable.TryGetValue(file.Path, out var old) && SameContent(old, file))
+                {
+                    Report(progress, $"{package.Id}: {index}/{package.Files.Count} без загрузки · {file.Path}");
+                    var source = LocalPath(live, file.Path);
+                    var destination = LocalPath(staged, file.Path);
+                    RequireDirectory(Path.GetDirectoryName(source)!);
+                    if (!IsRegularFile(source)) throw Invalid($"Отсутствует проверенный файл: {file.Path}");
+                    EnsureDirectory(Path.GetDirectoryName(destination)!);
+                    await using var input = new FileStream(source, FileMode.Open, FileAccess.Read, FileShare.Read, 65536, FileOptions.Asynchronous);
+                    await using var output = new FileStream(destination, FileMode.CreateNew, FileAccess.Write, FileShare.None, 65536, FileOptions.Asynchronous);
+                    await input.CopyToAsync(output, token).ConfigureAwait(false);
+                    await output.FlushAsync(token).ConfigureAwait(false);
+                    output.Flush(flushToDisk: true);
+                }
+                else
+                {
+                    Report(progress, $"{package.Id}: {index}/{package.Files.Count} загружаем {file.Path}");
+                    await DownloadFileAsync(staged, package.Id, file, http, token).ConfigureAwait(false);
+                }
             }
             CheckDescriptor(LocalPath(staged, package.Id + ".uplugin"));
             await WriteMarkerAsync(staged, package, token).ConfigureAwait(false);
-            ValidateTree(staged);
+            // Check copied files as well as downloaded files before the atomic replacement.
+            await Task.Run(() => VerifyReceipt(staged, package, token), token).ConfigureAwait(false);
             token.ThrowIfCancellationRequested();
             EnsureGameClosed();
             RequireDirectory(mods);
@@ -288,6 +319,7 @@ public static class PluginInstaller
             }
 
             Report(progress, $"Установлено: {package.Id} {package.Version}");
+            return existing ? PluginSyncResult.Updated : PluginSyncResult.Installed;
         }
         finally
         {
@@ -302,6 +334,9 @@ public static class PluginInstaller
             }
         }
     }
+
+    private static bool SameContent(PluginFile old, PluginFile desired) =>
+        old.Size == desired.Size && string.Equals(old.Sha256, desired.Sha256, StringComparison.OrdinalIgnoreCase);
 
     private static async Task DownloadFileAsync(string stage, string id, PluginFile file, HttpClient http, CancellationToken token)
     {

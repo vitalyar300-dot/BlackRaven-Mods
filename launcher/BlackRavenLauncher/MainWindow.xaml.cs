@@ -141,7 +141,11 @@ public partial class MainWindow : Window
         UpdateControls();
     }
 
-    private async void InstallPackage_Click(object sender, RoutedEventArgs e)
+    private async void InstallPackage_Click(object sender, RoutedEventArgs e) => await SyncModsAsync();
+
+    private async void UpdateMods_Click(object sender, RoutedEventArgs e) => await SyncModsAsync();
+
+    private async Task SyncModsAsync()
     {
         if (_operation is not null) return;
         if (ValidateClientRoot(_gameRoot) is not string root)
@@ -163,6 +167,9 @@ public partial class MainWindow : Window
             }, token);
 
             var completed = 0;
+            var installed = 0;
+            var updated = 0;
+            var upToDate = 0;
             var installing = true;
             PluginPackage? current = null;
             try
@@ -179,14 +186,33 @@ public partial class MainWindow : Window
                             !token.IsCancellationRequested)
                             ActivityText.Text = ShortText($"Пакет {number} из {packages.Count} · {message}", 220);
                     });
-                    await Task.Run(
+                    var result = await Task.Run(
                         () => PluginInstaller.InstallAsync(root, package, CatalogHttp, progress, token), token);
+                    switch (result)
+                    {
+                        case PluginSyncResult.Installed: installed++; break;
+                        case PluginSyncResult.Updated: updated++; break;
+                        case PluginSyncResult.Current: upToDate++; break;
+                    }
                     completed++;
                 }
 
-                var pakProgress = new Progress<string>(message => ActivityText.Text = ShortText(message, 220));
-                var paks = await PakInstaller.SyncAsync(root, pakProgress, token);
-                ActivityText.Text = $"Готово: {completed} плагинов и {paks} PAK. Всего установлено модов: {PakInstaller.CountInstalled(root)}.";
+                current = null;
+                var syncingPaks = true;
+                var pakProgress = new Progress<string>(message =>
+                {
+                    if (syncingPaks && _operation?.Token == token && !token.IsCancellationRequested)
+                        ActivityText.Text = ShortText(message, 220);
+                });
+                PakInstaller.SyncResult paks;
+                try { paks = await PakInstaller.SyncAsync(root, pakProgress, token); }
+                finally { syncingPaks = false; }
+                installed += paks.Installed;
+                updated += paks.Updated;
+                upToDate += paks.Current;
+                ActivityText.Text = installed + updated == 0
+                    ? $"Обновлений нет. Все моды актуальны: {upToDate}."
+                    : $"Готово! Обновлено: {updated} · Установлено: {installed} · Актуальны: {upToDate}.";
             }
             catch (OperationCanceledException) when (token.IsCancellationRequested)
             {
@@ -267,6 +293,7 @@ public partial class MainWindow : Window
         ChooseFolderButton.IsEnabled = !busy;
         RefreshButton.IsEnabled = !busy;
         InstallButton.IsEnabled = !busy && gameFound;
+        UpdateModsButton.IsEnabled = !busy && gameFound;
         RemoveButton.IsEnabled = !busy && gameFound;
         PlayButton.IsEnabled = !busy && gameFound;
         CancelButton.Visibility = busy ? Visibility.Visible : Visibility.Collapsed;
@@ -278,7 +305,7 @@ public partial class MainWindow : Window
             : "Выберите папку установленного клиента SCUM.";
         InstallHintText.Text = !gameFound ? "Сначала укажите папку игры."
             : !_liveCatalog ? "При установке проверим каталог. Закройте SCUM."
-            : "Кнопка установит плагины и проверит PAK-файлы в ~mods.";
+            : "Обновление проверяет обе папки модов и скачивает только изменившиеся файлы.";
     }
 
     private bool ConfirmRemoval(string root) =>
