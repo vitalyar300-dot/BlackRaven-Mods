@@ -3,36 +3,36 @@
     "plugins":  [
                     {
                         "id":  "plavilna",
-                        "version":  "2026.12.21",
+                        "version":  "2026.12.26",
                         "files":  [
                                       {
                                           "path":  "Config/Engine.ini",
-                                          "url":  "https://raw.githubusercontent.com/vitalyar300-dot/BlackRaven-Mods/dc1259e79f9b9db827c8dcd9b793081b47a628f3/files/plugins/plavilna/Config/Engine.ini",
+                                          "url":  "https://raw.githubusercontent.com/vitalyar300-dot/BlackRaven-Mods/11e6e473468cb7303b5414aa26fd4f50fda54a2c/files/plugins/plavilna/Config/Engine.ini",
                                           "sha256":  "A94D5E77854638DF6F05F839246AB16610932A544BBFB80DC75BB056BCBDCB75",
                                           "size":  569
                                       },
                                       {
                                           "path":  "Config/Game.ini",
-                                          "url":  "https://raw.githubusercontent.com/vitalyar300-dot/BlackRaven-Mods/dc1259e79f9b9db827c8dcd9b793081b47a628f3/files/plugins/plavilna/Config/Game.ini",
-                                          "sha256":  "39B00D53BA6B177CE35996DD26519FD19C7D2413E9F23FE32F6C70DA1F32E107",
-                                          "size":  5173
+                                          "url":  "https://raw.githubusercontent.com/vitalyar300-dot/BlackRaven-Mods/11e6e473468cb7303b5414aa26fd4f50fda54a2c/files/plugins/plavilna/Config/Game.ini",
+                                          "sha256":  "CCB247BFAA406A06C202E1A3745052977D74C3A560741737CE386CF5BC41787A",
+                                          "size":  5211
                                       },
                                       {
                                           "path":  "Content/Paks/WindowsNoEditor/plavilna.pak",
-                                          "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/dc1259e79f9b9db827c8dcd9b793081b47a628f3/files/plugins/plavilna/Content/Paks/WindowsNoEditor/plavilna.pak",
-                                          "sha256":  "F97147D16B37FE8E4880DA29CF8077A83F5FD09FDB084BA9C1E1D6A50899240E",
-                                          "size":  126174508
+                                          "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/11e6e473468cb7303b5414aa26fd4f50fda54a2c/files/plugins/plavilna/Content/Paks/WindowsNoEditor/plavilna.pak",
+                                          "sha256":  "3EEDB6FB0F41E525828C4653A34B228C5E24736A2AF47905E8F76B955AB46025",
+                                          "size":  176361493
                                       },
                                       {
                                           "path":  "Content/Paks/WindowsNoEditor/plavilna_0_P.pak",
-                                          "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/dc1259e79f9b9db827c8dcd9b793081b47a628f3/files/plugins/plavilna/Content/Paks/WindowsNoEditor/plavilna_0_P.pak",
+                                          "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/11e6e473468cb7303b5414aa26fd4f50fda54a2c/files/plugins/plavilna/Content/Paks/WindowsNoEditor/plavilna_0_P.pak",
                                           "sha256":  "D39715EB91D0A1F3A5DEA6E9725AE8A500F7C69F1E7516BC594A76F08F715452",
                                           "size":  11602
                                       },
                                       {
                                           "path":  "plavilna.uplugin",
-                                          "url":  "https://raw.githubusercontent.com/vitalyar300-dot/BlackRaven-Mods/dc1259e79f9b9db827c8dcd9b793081b47a628f3/files/plugins/plavilna/plavilna.uplugin",
-                                          "sha256":  "488DB5E1A27F0E5DDEC5A5B16C1FB6EF614CD34E6233E700F265D4631C82772A",
+                                          "url":  "https://raw.githubusercontent.com/vitalyar300-dot/BlackRaven-Mods/11e6e473468cb7303b5414aa26fd4f50fda54a2c/files/plugins/plavilna/plavilna.uplugin",
+                                          "sha256":  "77A9D44D9357A51CCD8CA6BBA6FDF8407DC2D9F09A5B7D97EB746B8825F28D23",
                                           "size":  477
                                       }
                                   ]
