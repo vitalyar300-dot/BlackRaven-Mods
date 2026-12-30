@@ -36,6 +36,30 @@
                                           "size":  477
                                       }
                                   ]
+                    },
+                    {
+                        "id":  "YaniSkies",
+                        "version":  "1.0.0-rc1-Full",
+                        "files":  [
+                                      {
+                                          "path":  "AssetRegistry.bin",
+                                          "url":  "https://raw.githubusercontent.com/vitalyar300-dot/BlackRaven-Mods/f1e88e1392cb04e4906e62db23901508d95e57fa/files/plugins/YaniSkies/AssetRegistry.bin",
+                                          "sha256":  "A44612B5C5F62B53D9474B2E68804F907BDAD152D1871C2A715E759ED700EA98",
+                                          "size":  40677
+                                      },
+                                      {
+                                          "path":  "Content/Paks/WindowsNoEditor/YaniSkies.pak",
+                                          "url":  "https://media.githubusercontent.com/media/vitalyar300-dot/BlackRaven-Mods/f1e88e1392cb04e4906e62db23901508d95e57fa/files/plugins/YaniSkies/Content/Paks/WindowsNoEditor/YaniSkies.pak",
+                                          "sha256":  "0AB2163E92D2CB55638CAB4DFA963059C6510F3226AD9DE33EA81B98E68329EE",
+                                          "size":  13016538
+                                      },
+                                      {
+                                          "path":  "YaniSkies.uplugin",
+                                          "url":  "https://raw.githubusercontent.com/vitalyar300-dot/BlackRaven-Mods/f1e88e1392cb04e4906e62db23901508d95e57fa/files/plugins/YaniSkies/YaniSkies.uplugin",
+                                          "sha256":  "4DBE47E498216A6436F5E86C406E7C02240583A50E9D9813D8C3D0A6F8EBE588",
+                                          "size":  282
+                                      }
+                                  ]
                     }
                 ]
 }
