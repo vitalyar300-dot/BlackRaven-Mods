@@ -7,3 +7,4 @@ files/**/*.pak filter=lfs diff=lfs merge=lfs -text
 # Preserve mod metadata byte-for-byte; hashes must match GitHub downloads.
 files/plugins/**/*.ini -text
 files/plugins/**/*.uplugin -text
+files/plugins/**/AssetRegistry.bin -text
