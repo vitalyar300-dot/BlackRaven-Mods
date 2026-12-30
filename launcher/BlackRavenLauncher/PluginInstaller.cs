@@ -170,9 +170,11 @@ public static class PluginInstaller
             total += file.Size;
             if (total > MaxBundleBytes) throw Invalid("Размер плагина превышает предел.");
         }
-          foreach (var required in new[] { package.Id + ".uplugin", "Config/Game.ini" })
+          foreach (var required in new[] { package.Id + ".uplugin" })
             if (!files.Any(f => f.Path.Equals(required, StringComparison.Ordinal)))
                 throw Invalid($"Отсутствует обязательный файл: {required}");
+        if (!files.Any(f => f.Path.Equals("Config/Game.ini", StringComparison.Ordinal)) && !files.Any(f => f.Path.Equals("AssetRegistry.bin", StringComparison.Ordinal)))
+            throw Invalid("Отсутствует Game.ini или AssetRegistry.bin.");
         var paks = files.Where(f => Path.GetExtension(f.Path).Equals(".pak", StringComparison.OrdinalIgnoreCase)).ToArray();
         if (paks.Length == 0) throw Invalid("В пакете не найден ни один PAK.");
         foreach (var file in files)
@@ -649,7 +651,8 @@ public static class PluginInstaller
     {
         if (path.Equals(id + ".uplugin", StringComparison.Ordinal) ||
             path.Equals("Config/Engine.ini", StringComparison.Ordinal) ||
-            path.Equals("Config/Game.ini", StringComparison.Ordinal)) return true;
+            path.Equals("Config/Game.ini", StringComparison.Ordinal) ||
+            path.Equals("AssetRegistry.bin", StringComparison.Ordinal)) return true;
         if (!path.StartsWith(Platform, StringComparison.Ordinal)) return false;
         var name = path[Platform.Length..];
         if (!NamePattern.IsMatch(name) || name.Contains("..", StringComparison.Ordinal) || IsDevice(name)) return false;

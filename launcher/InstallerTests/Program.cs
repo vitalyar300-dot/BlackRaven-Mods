@@ -30,6 +30,7 @@ internal static class Program
             ("empty approved catalog prepares only the automatic Mods directory", PrepareModsWithEmptyCatalogAsync),
             ("paired content-only fixture installs to Mods and preserves other files", AcceptPairedPayloadAsync),
             ("unsigned PAK content installs without a .sig file", AcceptUnsignedAsync),
+            ("registry-only content plugin installs exact payload; invalid registry layout denied", AcceptRegistryOnlyAsync),
             ("GitHub LFS media URLs are validated and accepted", AcceptGitHubMediaAsync),
             ("main catalog accepts files pinned to one immutable commit", AcceptPinnedCommitCatalogAsync),
             ("excluded pacodezda is hidden from catalogs and blocked during direct install", ExcludeOutfitPluginAsync),
@@ -276,6 +277,22 @@ internal static class Program
         foreach (var item in noSig)
             Assert(File.ReadAllBytes(box.Destination(item.Path)).SequenceEqual(item.Bytes), $"Incorrect installed bytes: {item.Path}");
         Assert(!File.Exists(box.Destination(Sig)), "Unexpected signature appeared");
+        box.AssertUnrelated();
+    }
+
+    private static async Task AcceptRegistryOnlyAsync()
+    {
+        var data = Fixture(VersionOne).Where(x => x.Path.EndsWith(".uplugin", StringComparison.Ordinal) || x.Path == Pak)
+            .Append(new Payload("AssetRegistry.bin", new byte[] { 0, 1, 2, 0xFE, 0xFF })).ToArray();
+        using var box = new Sandbox();
+        using var client = PluginInstaller.CreateTestHttpClient(new FakeHttp(data));
+        await Install(box, Package(data), client);
+        foreach (var item in data)
+            Assert(File.ReadAllBytes(box.Destination(item.Path)).SequenceEqual(item.Bytes), "Registry-only payload was changed");
+        Assert(!File.Exists(box.Destination("Config/Game.ini")), "Unexpected synthetic Game.ini");
+        RejectCatalog(data.Select(x => x.Path == "AssetRegistry.bin" ? x with { Path = "Config/AssetRegistry.bin" } : x).ToArray(), "nested registry");
+        RejectCatalog(data.Append(new Payload("Other.bin", Text("unknown binary"))).ToArray(), "unknown root binary");
+        RejectCatalog(data.Where(x => x.Path != "AssetRegistry.bin").Append(new Payload("Config/Engine.ini", Text("missing registry and Game.ini"))).ToArray(), "missing required metadata");
         box.AssertUnrelated();
     }
 
